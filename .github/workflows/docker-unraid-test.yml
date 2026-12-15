@@ -134,26 +134,26 @@ jobs:
         run: |
           set -euo pipefail
           echo "=== Checking Python runtime and critical dependencies ==="
-          docker run --rm --entrypoint /bin/bash cwa-unraid-smoke:local -euo pipefail -c '
-            /lsiopy/bin/python3 --version
-            /lsiopy/bin/python3 -c "
-import sys
-assert sys.version_info >= (3, 14), f\"Expected Python 3.14+, got {sys.version}\"
-import flask, sqlalchemy, gevent, greenlet, lxml, cryptography, curl_cffi, magic, ldap, py7zr, polib, flask_limiter
-sys.path.insert(0, \"/app/calibre-web-automated/scripts\")
-import cwa_db
-print(\"All core Python 3.14 imports verified!\")
-"
-            test -x /usr/bin/kepubify
-            test -x /usr/bin/lsof
-            test -x /usr/bin/unrar
-            test -x /app/calibre/calibredb
-            test -f /app/calibre-web-automated/cps/static/koplugin.zip
-            test -f /app/CWA_RELEASE
-            echo "CWA_RELEASE=$(cat /app/CWA_RELEASE)"
-            echo "CALIBRE_RELEASE=$(cat /CALIBRE_RELEASE)"
-            echo "KEPUBIFY_RELEASE=$(cat /app/KEPUBIFY_RELEASE)"
-          '
+          docker run --rm -i --entrypoint /bin/bash cwa-unraid-smoke:local -euo pipefail <<'SMOKE_EOF'
+          /lsiopy/bin/python3 --version
+          /lsiopy/bin/python3 - <<'PY_EOF'
+          import sys
+          assert sys.version_info >= (3, 14), f"Expected Python 3.14+, got {sys.version}"
+          import flask, sqlalchemy, gevent, greenlet, lxml, cryptography, curl_cffi, magic, ldap, py7zr, polib, flask_limiter
+          sys.path.insert(0, "/app/calibre-web-automated/scripts")
+          import cwa_db
+          print("All core Python 3.14 imports verified!")
+          PY_EOF
+          test -x /usr/bin/kepubify
+          test -x /usr/bin/lsof
+          test -x /usr/bin/unrar
+          test -x /app/calibre/calibredb
+          test -f /app/calibre-web-automated/cps/static/koplugin.zip
+          test -f /app/CWA_RELEASE
+          echo "CWA_RELEASE=$(cat /app/CWA_RELEASE)"
+          echo "CALIBRE_RELEASE=$(cat /CALIBRE_RELEASE)"
+          echo "KEPUBIFY_RELEASE=$(cat /app/KEPUBIFY_RELEASE)"
+          SMOKE_EOF
 
       - name: Publish verified image to GHCR
         id: push-ghcr
