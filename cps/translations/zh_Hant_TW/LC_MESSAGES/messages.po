@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version:  Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-15 03:49+0000\n"
 "PO-Revision-Date: 2026-05-17 20:18+0800\n"
 "Last-Translator: SkyLull <https://github.com/SkyLull>\n"
 "Language-Team: zh_Hans_TW <LL@li.org>\n"
@@ -121,7 +121,7 @@ msgstr "基本設定"
 msgid "UI Configuration"
 msgstr "介面設定"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1050 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -1066,7 +1066,7 @@ msgstr "個人檔案圖片更新成功。"
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA 個人頭像管理（開發中）"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
+#: cps/db.py:1339 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1397,63 +1397,63 @@ msgstr "無效的郵件地址格式"
 msgid "Password doesn't comply with password validation rules"
 msgstr "密碼不符合密碼驗證規則"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1090
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr "Python 模組 「advocate」 未安裝，但封面上傳需要此模組"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1095 cps/helper.py:1103
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "封面圖片超過 %(size)s MB 的大小上限"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1114
 msgid "Error Downloading Cover"
 msgstr "下載封面時出錯"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1117
 msgid "Cover Format Error"
 msgstr "封面格式出錯"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1120
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr "不允許透過 localhost 或區域網路上傳封面"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1136
 msgid "Failed to create path for cover"
 msgstr "建立封面路徑失敗"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1152
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "封面檔案不是有效的圖片檔案，或者無法儲存"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1169
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "封面檔案只支援 jpg/jpeg/png/webp/bmp 格式檔案"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1183
 msgid "Invalid cover file content"
 msgstr "無效的封面檔案內容"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1187
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "僅支援將 jpg/jpeg 文件作為封面檔案"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1346 cps/helper.py:1595
 msgid "Cover"
 msgstr "封面"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1363
 msgid "UnRar binary file not found"
 msgstr "找不到UnRar執行檔"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1374
 msgid "Error executing UnRar"
 msgstr "執行UnRar時出錯"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1380
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1461,33 +1461,33 @@ msgid ""
 msgstr ""
 "偵測到不支援的處理器架構：%(arch)s。CWA 僅針對 x86_64 和 aarch64 進行最佳化。"
 
-#: cps/helper.py:1370
+#: cps/helper.py:1389
 msgid "Could not find the specified directory"
 msgstr "找不到指定的目錄"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1392
 msgid "Please specify a directory, not a file"
 msgstr "請指定目錄而非檔案"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1406
 msgid "Calibre binaries not viable"
 msgstr "無效的 Calibre 執行檔"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1415
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "缺少 Calibre 執行檔：%(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1417
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "缺少可執行權限：%(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1422
 msgid "Error executing Calibre"
 msgstr "執行 Calibre 時發生錯誤"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1597 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "將所有書籍排入中繼資料備份佇列"
 
@@ -1680,79 +1680,79 @@ msgstr "權杖已過期"
 msgid "Success! Please return to your device"
 msgstr "成功！請返回您的設備"
 
-#: cps/render_template.py:54
+#: cps/render_template.py:60
 msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
 
-#: cps/render_template.py:74
+#: cps/render_template.py:80
 msgid "Books"
 msgstr "書籍"
 
-#: cps/render_template.py:76
+#: cps/render_template.py:82
 msgid "Show recent books"
 msgstr "顯示最近書籍"
 
-#: cps/render_template.py:77
+#: cps/render_template.py:83
 msgid "Hot Books"
 msgstr "熱門書籍"
 
-#: cps/render_template.py:79
+#: cps/render_template.py:85
 msgid "Show Hot Books"
 msgstr "顯示熱門書籍"
 
-#: cps/render_template.py:81 cps/render_template.py:86
+#: cps/render_template.py:87 cps/render_template.py:92
 msgid "Downloaded Books"
 msgstr "已下載書籍"
 
-#: cps/render_template.py:83 cps/render_template.py:88
+#: cps/render_template.py:89 cps/render_template.py:94
 #: cps/templates/user_table.html:168
 msgid "Show Downloaded Books"
 msgstr "顯示下載過的書籍"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:97 cps/web.py:502
 msgid "Top Rated Books"
 msgstr "最高評分書籍"
 
-#: cps/render_template.py:93 cps/templates/user_table.html:162
+#: cps/render_template.py:99 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
 msgstr "顯示最高評分書籍"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:100 cps/web.py:851
 msgid "Read Books"
 msgstr "已讀書籍"
 
-#: cps/render_template.py:96
+#: cps/render_template.py:102
 msgid "Show Read and Unread"
 msgstr "顯示閱讀狀態"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:104 cps/web.py:854
 msgid "Unread Books"
 msgstr "未讀書籍"
 
-#: cps/render_template.py:100
+#: cps/render_template.py:106
 msgid "Show unread"
 msgstr "顯示未讀"
 
-#: cps/render_template.py:101
+#: cps/render_template.py:107
 msgid "Discover"
 msgstr "探索"
 
-#: cps/render_template.py:103 cps/templates/user_table.html:160
+#: cps/render_template.py:109 cps/templates/user_table.html:160
 #: cps/templates/user_table.html:163
 msgid "Show Random Books"
 msgstr "隨機顯示書籍"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:110 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "分類"
 
-#: cps/render_template.py:106 cps/templates/user_table.html:159
+#: cps/render_template.py:112 cps/templates/user_table.html:159
 msgid "Show Category Section"
 msgstr "顯示分類段落"
 
-#: cps/render_template.py:107 cps/templates/book_edit.html:98
+#: cps/render_template.py:113 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
@@ -1760,79 +1760,79 @@ msgstr "顯示分類段落"
 msgid "Series"
 msgstr "系列叢書"
 
-#: cps/render_template.py:109 cps/templates/user_table.html:158
+#: cps/render_template.py:115 cps/templates/user_table.html:158
 msgid "Show Series Section"
 msgstr "顯示叢書段落"
 
-#: cps/render_template.py:110 cps/templates/book_table.html:105
+#: cps/render_template.py:116 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "作者"
 
-#: cps/render_template.py:112 cps/templates/user_table.html:161
+#: cps/render_template.py:118 cps/templates/user_table.html:161
 msgid "Show Author Section"
 msgstr "顯示作者段落"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:120 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "出版社"
 
-#: cps/render_template.py:116 cps/templates/user_table.html:164
+#: cps/render_template.py:122 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
 msgstr "顯示出版社段落"
 
-#: cps/render_template.py:117 cps/templates/book_table.html:109
+#: cps/render_template.py:123 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
 #: cps/web.py:1741
 msgid "Languages"
 msgstr "語言"
 
-#: cps/render_template.py:120 cps/templates/user_table.html:156
+#: cps/render_template.py:126 cps/templates/user_table.html:156
 msgid "Show Language Section"
 msgstr "顯示語言段落"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:127 cps/web.py:1701
 msgid "Ratings"
 msgstr "評分"
 
-#: cps/render_template.py:123 cps/templates/user_table.html:165
+#: cps/render_template.py:129 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
 msgstr "顯示評分段落"
 
-#: cps/render_template.py:124
+#: cps/render_template.py:130
 msgid "File formats"
 msgstr "檔案格式"
 
-#: cps/render_template.py:126 cps/templates/user_table.html:166
+#: cps/render_template.py:132 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
 msgstr "顯示檔案格式段落"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:134 cps/web.py:877
 msgid "Archived Books"
 msgstr "已封存書籍"
 
-#: cps/render_template.py:130 cps/templates/user_table.html:167
+#: cps/render_template.py:136 cps/templates/user_table.html:167
 msgid "Show Archived Books"
 msgstr "顯示已封存書籍"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:139 cps/web.py:1437
 msgid "Books List"
 msgstr "書籍列表"
 
-#: cps/render_template.py:135 cps/templates/user_table.html:169
+#: cps/render_template.py:141 cps/templates/user_table.html:169
 msgid "Show Books List"
 msgstr "顯示書籍列表"
 
-#: cps/render_template.py:138
+#: cps/render_template.py:144
 msgid "Duplicates"
 msgstr "重複項目"
 
-#: cps/render_template.py:140
+#: cps/render_template.py:146
 msgid "Show Duplicate Books"
 msgstr "顯示重複的書籍"
 
-#: cps/render_template.py:217
+#: cps/render_template.py:237
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."

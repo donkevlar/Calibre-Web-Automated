@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-15 03:49+0000\n"
 "PO-Revision-Date: 2025-08-11 07:03+0000\n"
 "Last-Translator: Andrej Kralj\n"
 "Language-Team: Slovenian\n"
@@ -133,7 +133,7 @@ msgstr "Osnovne nastavitve"
 msgid "UI Configuration"
 msgstr "Nastavitve uporabniškega vmesnika"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1050 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -1152,7 +1152,7 @@ msgstr "{} uporabnikov uspešno izbrisanih"
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA Upravljanje profilnih slik (v teku)"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
+#: cps/db.py:1339 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1510,27 +1510,27 @@ msgstr "Nepravilna oblike e-poštnega naslova"
 msgid "Password doesn't comply with password validation rules"
 msgstr "Geslo ni v skladu s pravili za preverjanje gesla"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1090
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 "Modul Python 'advocate' ni nameščen, vendar je potreben za nalaganje "
 "naslovnic"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1095 cps/helper.py:1103
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr ""
 
-#: cps/helper.py:1095
+#: cps/helper.py:1114
 msgid "Error Downloading Cover"
 msgstr "Napaka pri nalaganju naslovnice"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1117
 msgid "Cover Format Error"
 msgstr "Napaka vrste naslovnice"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1120
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
@@ -1538,41 +1538,41 @@ msgstr ""
 "Dostop do lokalnega gostitelja ali lokalnega omrežja za prenos naslovnice ni "
 "dovoljen."
 
-#: cps/helper.py:1117
+#: cps/helper.py:1136
 msgid "Failed to create path for cover"
 msgstr "Nisem uspel ustvariti poti za naslovnice"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1152
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr ""
 "Datoteka naslovnice ni veljavna slikovna datoteka ali je ni bilo mogoče "
 "shraniti"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1169
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "Za datoteke naslovnic so podprte samo datoteke jpg/jpeg/png/webp/bmp"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1183
 msgid "Invalid cover file content"
 msgstr "Nepravilna vsebina datoteke z naslovnico"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1187
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Samo datoteke jpg/jpeg so podprte kot datoteke naslovnic"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1346 cps/helper.py:1595
 msgid "Cover"
 msgstr "Naslovnica"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1363
 msgid "UnRar binary file not found"
 msgstr "Binarna datoteka UnRar ni bila najdena"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1374
 msgid "Error executing UnRar"
 msgstr "Napaka pri izvajanju UnRar"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1380
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1581,33 +1581,33 @@ msgstr ""
 "Zaznana nepodprta arhitektura: %(arch)s. CWA je optimiziran za x86_64 in "
 "aarch64."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1389
 msgid "Could not find the specified directory"
 msgstr "Ni bilo mogoče najti določenega imenika"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1392
 msgid "Please specify a directory, not a file"
 msgstr "Navedite imenik in ne datoteke"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1406
 msgid "Calibre binaries not viable"
 msgstr "Binarne datoteke Calibre niso izvedljive"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1415
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Manjkajoče binarne datoteke Calibre: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1417
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "Manjkajoča dovoljenja za izvršilni program: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1422
 msgid "Error executing Calibre"
 msgstr "Napaka pri izvajanju programa Calibre"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1597 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "Vse knjige v vrsti za varnostno kopiranje metapodatkov"
 
@@ -1816,79 +1816,79 @@ msgstr "Veljavnost žetona je potekla"
 msgid "Success! Please return to your device"
 msgstr "Uspeh! Vrnite se v svojo napravo"
 
-#: cps/render_template.py:54
+#: cps/render_template.py:60
 msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
 
-#: cps/render_template.py:74
+#: cps/render_template.py:80
 msgid "Books"
 msgstr "Knjige"
 
-#: cps/render_template.py:76
+#: cps/render_template.py:82
 msgid "Show recent books"
 msgstr "Prikaži nedavne knjige"
 
-#: cps/render_template.py:77
+#: cps/render_template.py:83
 msgid "Hot Books"
 msgstr "Najbolj vroče knjige"
 
-#: cps/render_template.py:79
+#: cps/render_template.py:85
 msgid "Show Hot Books"
 msgstr "Prikaži vroče knjige"
 
-#: cps/render_template.py:81 cps/render_template.py:86
+#: cps/render_template.py:87 cps/render_template.py:92
 msgid "Downloaded Books"
 msgstr "Prenesene knjige"
 
-#: cps/render_template.py:83 cps/render_template.py:88
+#: cps/render_template.py:89 cps/render_template.py:94
 #: cps/templates/user_table.html:168
 msgid "Show Downloaded Books"
 msgstr "Prikaži prenesene knjige"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:97 cps/web.py:502
 msgid "Top Rated Books"
 msgstr "Najbolje ocenjene knjige"
 
-#: cps/render_template.py:93 cps/templates/user_table.html:162
+#: cps/render_template.py:99 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
 msgstr "Prikaži najbolje ocenjene knjige"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:100 cps/web.py:851
 msgid "Read Books"
 msgstr "Prebrane knjige"
 
-#: cps/render_template.py:96
+#: cps/render_template.py:102
 msgid "Show Read and Unread"
 msgstr "Prikaži prebrano in neprebrano"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:104 cps/web.py:854
 msgid "Unread Books"
 msgstr "Neprebrane knjige"
 
-#: cps/render_template.py:100
+#: cps/render_template.py:106
 msgid "Show unread"
 msgstr "Prikaži neprebrane"
 
-#: cps/render_template.py:101
+#: cps/render_template.py:107
 msgid "Discover"
 msgstr "Odkrivanje"
 
-#: cps/render_template.py:103 cps/templates/user_table.html:160
+#: cps/render_template.py:109 cps/templates/user_table.html:160
 #: cps/templates/user_table.html:163
 msgid "Show Random Books"
 msgstr "Prikaži naključne knjige"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:110 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Kategorije"
 
-#: cps/render_template.py:106 cps/templates/user_table.html:159
+#: cps/render_template.py:112 cps/templates/user_table.html:159
 msgid "Show Category Section"
 msgstr "Prikaži oddelek kategorije"
 
-#: cps/render_template.py:107 cps/templates/book_edit.html:98
+#: cps/render_template.py:113 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
@@ -1896,80 +1896,80 @@ msgstr "Prikaži oddelek kategorije"
 msgid "Series"
 msgstr "Serije"
 
-#: cps/render_template.py:109 cps/templates/user_table.html:158
+#: cps/render_template.py:115 cps/templates/user_table.html:158
 msgid "Show Series Section"
 msgstr "Prikaži razdelek serij"
 
-#: cps/render_template.py:110 cps/templates/book_table.html:105
+#: cps/render_template.py:116 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "Avtorji"
 
-#: cps/render_template.py:112 cps/templates/user_table.html:161
+#: cps/render_template.py:118 cps/templates/user_table.html:161
 msgid "Show Author Section"
 msgstr "Prikaži razdelek avtorjev"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:120 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Založniki"
 
-#: cps/render_template.py:116 cps/templates/user_table.html:164
+#: cps/render_template.py:122 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
 msgstr "Prikaži razdelek založnikov"
 
-#: cps/render_template.py:117 cps/templates/book_table.html:109
+#: cps/render_template.py:123 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
 #: cps/web.py:1741
 msgid "Languages"
 msgstr "Jeziki"
 
-#: cps/render_template.py:120 cps/templates/user_table.html:156
+#: cps/render_template.py:126 cps/templates/user_table.html:156
 msgid "Show Language Section"
 msgstr "Prikaži razdelek jezikov"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:127 cps/web.py:1701
 msgid "Ratings"
 msgstr "Ocene"
 
-#: cps/render_template.py:123 cps/templates/user_table.html:165
+#: cps/render_template.py:129 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
 msgstr "Prikaži razdelek ocen"
 
-#: cps/render_template.py:124
+#: cps/render_template.py:130
 msgid "File formats"
 msgstr "Vrste datotek"
 
-#: cps/render_template.py:126 cps/templates/user_table.html:166
+#: cps/render_template.py:132 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
 msgstr "Prikaži razdelek vrste datotek"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:134 cps/web.py:877
 msgid "Archived Books"
 msgstr "Arhivirane knjige"
 
-#: cps/render_template.py:130 cps/templates/user_table.html:167
+#: cps/render_template.py:136 cps/templates/user_table.html:167
 msgid "Show Archived Books"
 msgstr "Prikaži arhivirane knjige"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:139 cps/web.py:1437
 msgid "Books List"
 msgstr "Seznam knjig"
 
-#: cps/render_template.py:135 cps/templates/user_table.html:169
+#: cps/render_template.py:141 cps/templates/user_table.html:169
 msgid "Show Books List"
 msgstr "Prikaži seznam knjig"
 
-#: cps/render_template.py:138
+#: cps/render_template.py:144
 msgid "Duplicates"
 msgstr "Dvojniki"
 
-#: cps/render_template.py:140
+#: cps/render_template.py:146
 #, fuzzy
 msgid "Show Duplicate Books"
 msgstr "Prikaži najbolje ocenjene knjige"
 
-#: cps/render_template.py:217
+#: cps/render_template.py:237
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."

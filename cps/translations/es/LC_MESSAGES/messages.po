@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-15 03:49+0000\n"
 "PO-Revision-Date: 2025-11-17 12:21-0300\n"
 "Last-Translator: minakmostoles <xxx@xxx.com>\n"
 "Language-Team: es <LL@li.org>\n"
@@ -134,7 +134,7 @@ msgstr "Configuración básica"
 msgid "UI Configuration"
 msgstr "Configuración de la Interfaz de Usuario"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1050 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -1165,7 +1165,7 @@ msgstr "Imagen de perfil actualizada correctamente."
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "Gestión de imágenes de perfil de CWA (en desarrollo)"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
+#: cps/db.py:1339 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1521,66 +1521,66 @@ msgstr "Formato de la dirección de correo no válido"
 msgid "Password doesn't comply with password validation rules"
 msgstr "La contraseña no cumple con las reglas de validación de contraseñas"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1090
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 "El módulo Python 'advocate' no está instalado, pero es necesario para subir "
 "portadas"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1095 cps/helper.py:1103
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "La imagen de portada supera el tamaño máximo de %(size)s MB"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1114
 msgid "Error Downloading Cover"
 msgstr "Error al descargar la portada"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1117
 msgid "Cover Format Error"
 msgstr "Error en el formato de la portada"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1120
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr ""
 "No se permite acceder a localhost ni a la red local para subir portadas"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1136
 msgid "Failed to create path for cover"
 msgstr "Error al crear una ruta para la portada"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1152
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "El archivo de la portada no es una imágen válida o no se pudo guardar"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1169
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "Sólo se admiten como portada los archivos jpg/jpeg/png/webp/bmp"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1183
 msgid "Invalid cover file content"
 msgstr "Contenido del archivo de portada no válido"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1187
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Sólo se admiten los archivos jpg/jpeg como portada"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1346 cps/helper.py:1595
 msgid "Cover"
 msgstr "Portada"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1363
 msgid "UnRar binary file not found"
 msgstr "No se encuentra el archivo binario UnRar"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1374
 msgid "Error executing UnRar"
 msgstr "Error ejecutando UnRar"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1380
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1589,33 +1589,33 @@ msgstr ""
 "Arquitectura no compatible detectada: %(arch)s. CWA está optimizado para "
 "x86_64 y aarch64."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1389
 msgid "Could not find the specified directory"
 msgstr "No se pudo encontrar el directorio especificado"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1392
 msgid "Please specify a directory, not a file"
 msgstr "Por favor, especifique un directorio, no un archivo"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1406
 msgid "Calibre binaries not viable"
 msgstr "Los binarios de Calibre no son viables"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1415
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Faltan binarios de calibre: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1417
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "Faltan permisos de ejecución: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1422
 msgid "Error executing Calibre"
 msgstr "Error ejecutando Calibre"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1597 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "Poner en cola todos los libros para la copia de seguridad de metadatos"
 
@@ -1829,79 +1829,79 @@ msgstr "El token ha expirado"
 msgid "Success! Please return to your device"
 msgstr "¡Éxito! Por favor regrese a su dispositivo"
 
-#: cps/render_template.py:54
+#: cps/render_template.py:60
 msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
 
-#: cps/render_template.py:74
+#: cps/render_template.py:80
 msgid "Books"
 msgstr "Libros"
 
-#: cps/render_template.py:76
+#: cps/render_template.py:82
 msgid "Show recent books"
 msgstr "Mostrar libros recientes"
 
-#: cps/render_template.py:77
+#: cps/render_template.py:83
 msgid "Hot Books"
 msgstr "Libros Populares"
 
-#: cps/render_template.py:79
+#: cps/render_template.py:85
 msgid "Show Hot Books"
 msgstr "Mostrar Libros Populares"
 
-#: cps/render_template.py:81 cps/render_template.py:86
+#: cps/render_template.py:87 cps/render_template.py:92
 msgid "Downloaded Books"
 msgstr "Libros Descargados"
 
-#: cps/render_template.py:83 cps/render_template.py:88
+#: cps/render_template.py:89 cps/render_template.py:94
 #: cps/templates/user_table.html:168
 msgid "Show Downloaded Books"
 msgstr "Mostrar Libros Descargados"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:97 cps/web.py:502
 msgid "Top Rated Books"
 msgstr "Libros Mejor Valorados"
 
-#: cps/render_template.py:93 cps/templates/user_table.html:162
+#: cps/render_template.py:99 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
 msgstr "Mostrar libros mejor valorados"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:100 cps/web.py:851
 msgid "Read Books"
 msgstr "Libros Leídos"
 
-#: cps/render_template.py:96
+#: cps/render_template.py:102
 msgid "Show Read and Unread"
 msgstr "Mostrar Leídos y No Leídos"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:104 cps/web.py:854
 msgid "Unread Books"
 msgstr "Libros No Leídos"
 
-#: cps/render_template.py:100
+#: cps/render_template.py:106
 msgid "Show unread"
 msgstr "Mostrar No Leídos"
 
-#: cps/render_template.py:101
+#: cps/render_template.py:107
 msgid "Discover"
 msgstr "Descubrir"
 
-#: cps/render_template.py:103 cps/templates/user_table.html:160
+#: cps/render_template.py:109 cps/templates/user_table.html:160
 #: cps/templates/user_table.html:163
 msgid "Show Random Books"
 msgstr "Mostrar Libros al Azar"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:110 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Categorías"
 
-#: cps/render_template.py:106 cps/templates/user_table.html:159
+#: cps/render_template.py:112 cps/templates/user_table.html:159
 msgid "Show Category Section"
 msgstr "Mostrar Sección de Categorías"
 
-#: cps/render_template.py:107 cps/templates/book_edit.html:98
+#: cps/render_template.py:113 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
@@ -1909,79 +1909,79 @@ msgstr "Mostrar Sección de Categorías"
 msgid "Series"
 msgstr "Series"
 
-#: cps/render_template.py:109 cps/templates/user_table.html:158
+#: cps/render_template.py:115 cps/templates/user_table.html:158
 msgid "Show Series Section"
 msgstr "Mostrar Sección de Series"
 
-#: cps/render_template.py:110 cps/templates/book_table.html:105
+#: cps/render_template.py:116 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "Autores"
 
-#: cps/render_template.py:112 cps/templates/user_table.html:161
+#: cps/render_template.py:118 cps/templates/user_table.html:161
 msgid "Show Author Section"
 msgstr "Mostrar Sección de Autores"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:120 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Editores"
 
-#: cps/render_template.py:116 cps/templates/user_table.html:164
+#: cps/render_template.py:122 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
 msgstr "Mostrar Sección de Editores"
 
-#: cps/render_template.py:117 cps/templates/book_table.html:109
+#: cps/render_template.py:123 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
 #: cps/web.py:1741
 msgid "Languages"
 msgstr "Idiomas"
 
-#: cps/render_template.py:120 cps/templates/user_table.html:156
+#: cps/render_template.py:126 cps/templates/user_table.html:156
 msgid "Show Language Section"
 msgstr "Mostrar Sección de Idiomas"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:127 cps/web.py:1701
 msgid "Ratings"
 msgstr "Valoraciones"
 
-#: cps/render_template.py:123 cps/templates/user_table.html:165
+#: cps/render_template.py:129 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
 msgstr "Mostrar Sección de Valoraciones"
 
-#: cps/render_template.py:124
+#: cps/render_template.py:130
 msgid "File formats"
 msgstr "Formatos de archivo"
 
-#: cps/render_template.py:126 cps/templates/user_table.html:166
+#: cps/render_template.py:132 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
 msgstr "Mostrar Sección de Formatos de Archivo"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:134 cps/web.py:877
 msgid "Archived Books"
 msgstr "Libros Archivados"
 
-#: cps/render_template.py:130 cps/templates/user_table.html:167
+#: cps/render_template.py:136 cps/templates/user_table.html:167
 msgid "Show Archived Books"
 msgstr "Mostrar Libros Archivados"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:139 cps/web.py:1437
 msgid "Books List"
 msgstr "Lista de Libros"
 
-#: cps/render_template.py:135 cps/templates/user_table.html:169
+#: cps/render_template.py:141 cps/templates/user_table.html:169
 msgid "Show Books List"
 msgstr "Mostrar Lista de Libros"
 
-#: cps/render_template.py:138
+#: cps/render_template.py:144
 msgid "Duplicates"
 msgstr "Duplicados"
 
-#: cps/render_template.py:140
+#: cps/render_template.py:146
 msgid "Show Duplicate Books"
 msgstr "Mostrar Libros Duplicados"
 
-#: cps/render_template.py:217
+#: cps/render_template.py:237
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."

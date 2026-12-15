@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: Calibre-Web Automated\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-15 03:49+0000\n"
 "PO-Revision-Date: 2026-02-10 18:28+0800\n"
 "Last-Translator: xlivevil <xlivevil@aliyun.com>\n"
 "Language-Team: zh_Hans_CN <LL@li.org>\n"
@@ -121,7 +121,7 @@ msgstr "基本配置"
 msgid "UI Configuration"
 msgstr "界面配置"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1050 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -1068,7 +1068,7 @@ msgstr "头像更新成功。"
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "CWA 头像管理（开发中）"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
+#: cps/db.py:1339 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1399,63 +1399,63 @@ msgstr "无效的邮箱格式"
 msgid "Password doesn't comply with password validation rules"
 msgstr "密码不符合密码验证规则"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1090
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr "上传封面所需的 Python 模块 'advocate' 未安装"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1095 cps/helper.py:1103
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "封面图片超过了 %(size)s MB的最大尺寸限制"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1114
 msgid "Error Downloading Cover"
 msgstr "下载封面时出错"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1117
 msgid "Cover Format Error"
 msgstr "封面格式出错"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1120
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr "您没有访问本地主机或本地网络进行封面上传"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1136
 msgid "Failed to create path for cover"
 msgstr "创建封面路径失败"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1152
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "封面文件不是有效的图片文件，或者无法存储它"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1169
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr "封面文件只支持 jpg、jpeg、png、webp、bmp 文件"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1183
 msgid "Invalid cover file content"
 msgstr "封面文件内容无效"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1187
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "仅将 jpg、jpeg 文件作为封面文件"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1346 cps/helper.py:1595
 msgid "Cover"
 msgstr "封面"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1363
 msgid "UnRar binary file not found"
 msgstr "找不到 UnRar 执行文件"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1374
 msgid "Error executing UnRar"
 msgstr "执行 UnRar 时出错"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1380
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1463,33 +1463,33 @@ msgid ""
 msgstr ""
 "检测到不支持的架构：%(arch)s。CWA 仅针对 x86_64 和 aarch64 架构进行了优化。"
 
-#: cps/helper.py:1370
+#: cps/helper.py:1389
 msgid "Could not find the specified directory"
 msgstr "找不到指定的目录"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1392
 msgid "Please specify a directory, not a file"
 msgstr "请指定一个目录，而不是文件"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1406
 msgid "Calibre binaries not viable"
 msgstr "Calibre 的二进制文件不可用"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1415
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "缺少 Calibre 执行文件: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1417
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "缺少可执行权限：%(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1422
 msgid "Error executing Calibre"
 msgstr "执行 Calibre 时出现错误"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1597 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "将所有书籍加入元数据备份队列"
 
@@ -1682,80 +1682,80 @@ msgstr "令牌已过期"
 msgid "Success! Please return to your device"
 msgstr "成功！请返回您的设备"
 
-#: cps/render_template.py:54
+#: cps/render_template.py:60
 msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
 "在导入和元数据更改后执行快速重复项检查之前，重复项扫描需要进行一次全面扫描。"
 
-#: cps/render_template.py:74
+#: cps/render_template.py:80
 msgid "Books"
 msgstr "书籍"
 
-#: cps/render_template.py:76
+#: cps/render_template.py:82
 msgid "Show recent books"
 msgstr "显示最近查看的书籍"
 
-#: cps/render_template.py:77
+#: cps/render_template.py:83
 msgid "Hot Books"
 msgstr "热门书籍"
 
-#: cps/render_template.py:79
+#: cps/render_template.py:85
 msgid "Show Hot Books"
 msgstr "显示热门书籍"
 
-#: cps/render_template.py:81 cps/render_template.py:86
+#: cps/render_template.py:87 cps/render_template.py:92
 msgid "Downloaded Books"
 msgstr "已下载书籍"
 
-#: cps/render_template.py:83 cps/render_template.py:88
+#: cps/render_template.py:89 cps/render_template.py:94
 #: cps/templates/user_table.html:168
 msgid "Show Downloaded Books"
 msgstr "显示下载过的书籍"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:97 cps/web.py:502
 msgid "Top Rated Books"
 msgstr "最高评分书籍"
 
-#: cps/render_template.py:93 cps/templates/user_table.html:162
+#: cps/render_template.py:99 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
 msgstr "显示最高评分书籍"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:100 cps/web.py:851
 msgid "Read Books"
 msgstr "已读书籍"
 
-#: cps/render_template.py:96
+#: cps/render_template.py:102
 msgid "Show Read and Unread"
 msgstr "显示已读或未读状态"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:104 cps/web.py:854
 msgid "Unread Books"
 msgstr "未读书籍"
 
-#: cps/render_template.py:100
+#: cps/render_template.py:106
 msgid "Show unread"
 msgstr "显示未读"
 
-#: cps/render_template.py:101
+#: cps/render_template.py:107
 msgid "Discover"
 msgstr "发现"
 
-#: cps/render_template.py:103 cps/templates/user_table.html:160
+#: cps/render_template.py:109 cps/templates/user_table.html:160
 #: cps/templates/user_table.html:163
 msgid "Show Random Books"
 msgstr "显示随机书籍"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:110 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "分类"
 
-#: cps/render_template.py:106 cps/templates/user_table.html:159
+#: cps/render_template.py:112 cps/templates/user_table.html:159
 msgid "Show Category Section"
 msgstr "显示分类栏目"
 
-#: cps/render_template.py:107 cps/templates/book_edit.html:98
+#: cps/render_template.py:113 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
@@ -1763,79 +1763,79 @@ msgstr "显示分类栏目"
 msgid "Series"
 msgstr "丛书"
 
-#: cps/render_template.py:109 cps/templates/user_table.html:158
+#: cps/render_template.py:115 cps/templates/user_table.html:158
 msgid "Show Series Section"
 msgstr "显示丛书栏目"
 
-#: cps/render_template.py:110 cps/templates/book_table.html:105
+#: cps/render_template.py:116 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "作者"
 
-#: cps/render_template.py:112 cps/templates/user_table.html:161
+#: cps/render_template.py:118 cps/templates/user_table.html:161
 msgid "Show Author Section"
 msgstr "显示作者栏目"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:120 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "出版社"
 
-#: cps/render_template.py:116 cps/templates/user_table.html:164
+#: cps/render_template.py:122 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
 msgstr "显示出版社栏目"
 
-#: cps/render_template.py:117 cps/templates/book_table.html:109
+#: cps/render_template.py:123 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
 #: cps/web.py:1741
 msgid "Languages"
 msgstr "语言"
 
-#: cps/render_template.py:120 cps/templates/user_table.html:156
+#: cps/render_template.py:126 cps/templates/user_table.html:156
 msgid "Show Language Section"
 msgstr "显示语言栏目"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:127 cps/web.py:1701
 msgid "Ratings"
 msgstr "评分"
 
-#: cps/render_template.py:123 cps/templates/user_table.html:165
+#: cps/render_template.py:129 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
 msgstr "显示评分栏目"
 
-#: cps/render_template.py:124
+#: cps/render_template.py:130
 msgid "File formats"
 msgstr "文件格式"
 
-#: cps/render_template.py:126 cps/templates/user_table.html:166
+#: cps/render_template.py:132 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
 msgstr "显示文件格式栏目"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:134 cps/web.py:877
 msgid "Archived Books"
 msgstr "归档书籍"
 
-#: cps/render_template.py:130 cps/templates/user_table.html:167
+#: cps/render_template.py:136 cps/templates/user_table.html:167
 msgid "Show Archived Books"
 msgstr "显示归档书籍"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:139 cps/web.py:1437
 msgid "Books List"
 msgstr "书籍列表"
 
-#: cps/render_template.py:135 cps/templates/user_table.html:169
+#: cps/render_template.py:141 cps/templates/user_table.html:169
 msgid "Show Books List"
 msgstr "显示书籍列表"
 
-#: cps/render_template.py:138
+#: cps/render_template.py:144
 msgid "Duplicates"
 msgstr "重复书籍"
 
-#: cps/render_template.py:140
+#: cps/render_template.py:146
 msgid "Show Duplicate Books"
 msgstr "显示重复书籍"
 
-#: cps/render_template.py:217
+#: cps/render_template.py:237
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."

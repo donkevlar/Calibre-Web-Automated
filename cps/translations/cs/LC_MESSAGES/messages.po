@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: CWA\n"
 "Report-Msgid-Bugs-To: https://github.com/crocodilestick/Calibre-Web-"
 "Automated\n"
-"POT-Creation-Date: 2026-12-14 09:44+0000\n"
+"POT-Creation-Date: 2026-12-15 03:49+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: PetriiCzech <petriiczech@gmail.com>\n"
 "Language-Team: \n"
@@ -123,7 +123,7 @@ msgstr "Základní konfigurace"
 msgid "UI Configuration"
 msgstr "Konfigurace uživatelského rozhraní"
 
-#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1015 cps/search.py:153
+#: cps/admin.py:622 cps/admin.py:1304 cps/db.py:1050 cps/search.py:153
 #: cps/web.py:832
 #, python-format
 msgid "Custom Column No.%(column)d does not exist in calibre database"
@@ -1106,7 +1106,7 @@ msgstr "Profilový obrázek byl úspěšně aktualizován."
 msgid "CWA Profile Picture Management (WIP)"
 msgstr "Správa profilových obrázků CWA (rozpracované)"
 
-#: cps/db.py:1300 cps/templates/config_edit.html:295
+#: cps/db.py:1339 cps/templates/config_edit.html:295
 #: cps/templates/config_view_edit.html:79
 #: cps/templates/config_view_edit.html:90 cps/templates/email_edit.html:41
 #: cps/web.py:645 cps/web.py:679 cps/web.py:724 cps/web.py:764 cps/web.py:793
@@ -1451,67 +1451,67 @@ msgstr "Neplatný formát e-mailové adresy"
 msgid "Password doesn't comply with password validation rules"
 msgstr "Heslo neodpovídá pravidlům pro ověřování hesla"
 
-#: cps/helper.py:1071
+#: cps/helper.py:1090
 msgid ""
 "Python module 'advocate' is not installed but is needed for cover uploads"
 msgstr ""
 "Modul Pythonu 'advocate' není nainstalován, ale je potřeba pro nahrávání "
 "obálek"
 
-#: cps/helper.py:1076 cps/helper.py:1084
+#: cps/helper.py:1095 cps/helper.py:1103
 #, python-format
 msgid "Cover image exceeds maximum size of %(size)s MB"
 msgstr "Obrázek obálky překračuje maximální velikost %(size)s MB"
 
-#: cps/helper.py:1095
+#: cps/helper.py:1114
 msgid "Error Downloading Cover"
 msgstr "Chyba stahování obalu"
 
-#: cps/helper.py:1098
+#: cps/helper.py:1117
 msgid "Cover Format Error"
 msgstr "Chyba formátu obalu"
 
-#: cps/helper.py:1101
+#: cps/helper.py:1120
 msgid ""
 "You are not allowed to access localhost or the local network for cover "
 "uploads"
 msgstr ""
 "Pro nahrávání obalů nemáte povolen přístup k localhostu ani k místní síti"
 
-#: cps/helper.py:1117
+#: cps/helper.py:1136
 msgid "Failed to create path for cover"
 msgstr "Vytvoření cesty obalu selhalo"
 
-#: cps/helper.py:1133
+#: cps/helper.py:1152
 msgid "Cover-file is not a valid image file, or could not be stored"
 msgstr "Soubor obalu není platný, nebo nelze uložit"
 
-#: cps/helper.py:1150
+#: cps/helper.py:1169
 msgid "Only jpg/jpeg/png/webp/bmp files are supported as coverfile"
 msgstr ""
 "Jako soubor obálky jsou podporovány pouze soubory jpg/jpeg/png/webp/bmp"
 
-#: cps/helper.py:1164
+#: cps/helper.py:1183
 msgid "Invalid cover file content"
 msgstr "Neplatný obsah souboru obálky"
 
-#: cps/helper.py:1168
+#: cps/helper.py:1187
 msgid "Only jpg/jpeg files are supported as coverfile"
 msgstr "Pouze jpg/jpeg jsou podporované soubory pro obal"
 
-#: cps/helper.py:1327 cps/helper.py:1576
+#: cps/helper.py:1346 cps/helper.py:1595
 msgid "Cover"
 msgstr "Obálka"
 
-#: cps/helper.py:1344
+#: cps/helper.py:1363
 msgid "UnRar binary file not found"
 msgstr "UnRar binární soubor nenalezen"
 
-#: cps/helper.py:1355
+#: cps/helper.py:1374
 msgid "Error executing UnRar"
 msgstr "Chyba provádění UnRar"
 
-#: cps/helper.py:1361
+#: cps/helper.py:1380
 #, python-format
 msgid ""
 "Unsupported architecture detected: %(arch)s. CWA is optimized for x86_64 and "
@@ -1520,33 +1520,33 @@ msgstr ""
 "Detekována nepodporovaná architektura: %(arch)s. CWA je optimalizováno pro "
 "x86_64 a aarch64."
 
-#: cps/helper.py:1370
+#: cps/helper.py:1389
 msgid "Could not find the specified directory"
 msgstr "Nelze najít zadaný adresář"
 
-#: cps/helper.py:1373
+#: cps/helper.py:1392
 msgid "Please specify a directory, not a file"
 msgstr "Zadejte prosím adresář, ne soubor"
 
-#: cps/helper.py:1387
+#: cps/helper.py:1406
 msgid "Calibre binaries not viable"
 msgstr "Databáze není zapisovatelná"
 
-#: cps/helper.py:1396
+#: cps/helper.py:1415
 #, python-format
 msgid "Missing calibre binaries: %(missing)s"
 msgstr "Chybějící binární soubory Calibre: %(missing)s"
 
-#: cps/helper.py:1398
+#: cps/helper.py:1417
 #, python-format
 msgid "Missing executable permissions: %(missing)s"
 msgstr "Chybějící oprávnění ke spuštění: %(missing)s"
 
-#: cps/helper.py:1403
+#: cps/helper.py:1422
 msgid "Error executing Calibre"
 msgstr "Chyba při spuštění Calibre"
 
-#: cps/helper.py:1578 cps/templates/admin.html:240
+#: cps/helper.py:1597 cps/templates/admin.html:240
 msgid "Queue all books for metadata backup"
 msgstr "Zařadit všechny knihy do fronty pro zálohování metadat"
 
@@ -1755,79 +1755,79 @@ msgstr "Token vypršel"
 msgid "Success! Please return to your device"
 msgstr "Úspěch! Vraťte se prosím do zařízení"
 
-#: cps/render_template.py:54
+#: cps/render_template.py:60
 msgid ""
 "Duplicate scanning needs a one-time full scan before fast duplicate checks "
 "can run after imports and metadata changes. "
 msgstr ""
 
-#: cps/render_template.py:74
+#: cps/render_template.py:80
 msgid "Books"
 msgstr "Knihy"
 
-#: cps/render_template.py:76
+#: cps/render_template.py:82
 msgid "Show recent books"
 msgstr "Zobrazit nedávné knihy"
 
-#: cps/render_template.py:77
+#: cps/render_template.py:83
 msgid "Hot Books"
 msgstr "Žhavé knihy"
 
-#: cps/render_template.py:79
+#: cps/render_template.py:85
 msgid "Show Hot Books"
 msgstr "Zobrazit žhavé knihy"
 
-#: cps/render_template.py:81 cps/render_template.py:86
+#: cps/render_template.py:87 cps/render_template.py:92
 msgid "Downloaded Books"
 msgstr "Stažené knihy"
 
-#: cps/render_template.py:83 cps/render_template.py:88
+#: cps/render_template.py:89 cps/render_template.py:94
 #: cps/templates/user_table.html:168
 msgid "Show Downloaded Books"
 msgstr "Zobrazit stažené knihy"
 
-#: cps/render_template.py:91 cps/web.py:502
+#: cps/render_template.py:97 cps/web.py:502
 msgid "Top Rated Books"
 msgstr "Nejlépe hodnocené knihy"
 
-#: cps/render_template.py:93 cps/templates/user_table.html:162
+#: cps/render_template.py:99 cps/templates/user_table.html:162
 msgid "Show Top Rated Books"
 msgstr "Zobrazit nejlépe hodnocené knihy"
 
-#: cps/render_template.py:94 cps/web.py:851
+#: cps/render_template.py:100 cps/web.py:851
 msgid "Read Books"
 msgstr "Přečtené knihy"
 
-#: cps/render_template.py:96
+#: cps/render_template.py:102
 msgid "Show Read and Unread"
 msgstr "Zobrazit prečtené a nepřečtené"
 
-#: cps/render_template.py:98 cps/web.py:854
+#: cps/render_template.py:104 cps/web.py:854
 msgid "Unread Books"
 msgstr "Nepřečtené knihy"
 
-#: cps/render_template.py:100
+#: cps/render_template.py:106
 msgid "Show unread"
 msgstr "Zobrazit nepřečtené"
 
-#: cps/render_template.py:101
+#: cps/render_template.py:107
 msgid "Discover"
 msgstr "Objevte"
 
-#: cps/render_template.py:103 cps/templates/user_table.html:160
+#: cps/render_template.py:109 cps/templates/user_table.html:160
 #: cps/templates/user_table.html:163
 msgid "Show Random Books"
 msgstr "Zobrazit náhodné knihy"
 
-#: cps/render_template.py:104 cps/templates/book_table.html:106 cps/web.py:1769
+#: cps/render_template.py:110 cps/templates/book_table.html:106 cps/web.py:1769
 msgid "Categories"
 msgstr "Kategorie"
 
-#: cps/render_template.py:106 cps/templates/user_table.html:159
+#: cps/render_template.py:112 cps/templates/user_table.html:159
 msgid "Show Category Section"
 msgstr "Zobrazit výběr kategorie"
 
-#: cps/render_template.py:107 cps/templates/book_edit.html:98
+#: cps/render_template.py:113 cps/templates/book_edit.html:98
 #: cps/templates/book_table.html:107 cps/templates/cwa_settings.html:362
 #: cps/templates/cwa_settings.html:364 cps/templates/cwa_settings.html:1103
 #: cps/templates/hardcover_review_matches.html:140
@@ -1835,79 +1835,79 @@ msgstr "Zobrazit výběr kategorie"
 msgid "Series"
 msgstr "Série"
 
-#: cps/render_template.py:109 cps/templates/user_table.html:158
+#: cps/render_template.py:115 cps/templates/user_table.html:158
 msgid "Show Series Section"
 msgstr "Zobrazit výběr sérií"
 
-#: cps/render_template.py:110 cps/templates/book_table.html:105
+#: cps/render_template.py:116 cps/templates/book_table.html:105
 #: cps/templates/cwa_settings.html:334 cps/templates/cwa_settings.html:336
 #: cps/templates/hardcover_review_matches.html:134
 msgid "Authors"
 msgstr "Autoři"
 
-#: cps/render_template.py:112 cps/templates/user_table.html:161
+#: cps/render_template.py:118 cps/templates/user_table.html:161
 msgid "Show Author Section"
 msgstr "Zobrazit výběr autora"
 
-#: cps/render_template.py:114 cps/templates/book_table.html:111 cps/web.py:1617
+#: cps/render_template.py:120 cps/templates/book_table.html:111 cps/web.py:1617
 msgid "Publishers"
 msgstr "Vydavatelé"
 
-#: cps/render_template.py:116 cps/templates/user_table.html:164
+#: cps/render_template.py:122 cps/templates/user_table.html:164
 msgid "Show Publisher Section"
 msgstr "Zobrazit výběr vydavatele"
 
-#: cps/render_template.py:117 cps/templates/book_table.html:109
+#: cps/render_template.py:123 cps/templates/book_table.html:109
 #: cps/templates/detail.html:706 cps/templates/search_form.html:108
 #: cps/web.py:1741
 msgid "Languages"
 msgstr "Jazyky"
 
-#: cps/render_template.py:120 cps/templates/user_table.html:156
+#: cps/render_template.py:126 cps/templates/user_table.html:156
 msgid "Show Language Section"
 msgstr "Zobrazit výběr jazyka"
 
-#: cps/render_template.py:121 cps/web.py:1701
+#: cps/render_template.py:127 cps/web.py:1701
 msgid "Ratings"
 msgstr "Hodnocení"
 
-#: cps/render_template.py:123 cps/templates/user_table.html:165
+#: cps/render_template.py:129 cps/templates/user_table.html:165
 msgid "Show Ratings Section"
 msgstr "Zobrazit výběr hodnocení"
 
-#: cps/render_template.py:124
+#: cps/render_template.py:130
 msgid "File formats"
 msgstr "Formáty souborů"
 
-#: cps/render_template.py:126 cps/templates/user_table.html:166
+#: cps/render_template.py:132 cps/templates/user_table.html:166
 msgid "Show File Formats Section"
 msgstr "Zobrazit výběr formátů"
 
-#: cps/render_template.py:128 cps/web.py:877
+#: cps/render_template.py:134 cps/web.py:877
 msgid "Archived Books"
 msgstr "Archivované knihy"
 
-#: cps/render_template.py:130 cps/templates/user_table.html:167
+#: cps/render_template.py:136 cps/templates/user_table.html:167
 msgid "Show Archived Books"
 msgstr "Zobrazit archivované knihy"
 
-#: cps/render_template.py:133 cps/web.py:1437
+#: cps/render_template.py:139 cps/web.py:1437
 msgid "Books List"
 msgstr "Seznam knih"
 
-#: cps/render_template.py:135 cps/templates/user_table.html:169
+#: cps/render_template.py:141 cps/templates/user_table.html:169
 msgid "Show Books List"
 msgstr "Zobrazit seznam knih"
 
-#: cps/render_template.py:138
+#: cps/render_template.py:144
 msgid "Duplicates"
 msgstr "Duplikáty"
 
-#: cps/render_template.py:140
+#: cps/render_template.py:146
 msgid "Show Duplicate Books"
 msgstr "Zobrazit duplicitní knihy"
 
-#: cps/render_template.py:217
+#: cps/render_template.py:237
 msgid ""
 "ℹ️ Your theme has been updated to caliBlur (Dark). Theme switching is "
 "temporarily disabled while we develop a new frontend for v5.0.0."
