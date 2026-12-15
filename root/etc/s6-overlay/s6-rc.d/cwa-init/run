@@ -55,14 +55,21 @@ fi
 # Pre-stage some files & directories for permissions purposes
 mkdir -p /app/calibre-web-automated/cps/cache
 
+# Helper: only chown files whose uid/gid actually differs from abc:abc.
+# Avoids rewriting thousands of unchanged inodes on Unraid FUSE (/mnt/user) mounts.
+chown_if_needed() {
+  local target="$1"
+  [ -e "$target" ] || return 0
+  find "$target" \( ! -user abc -o ! -group abc \) -exec chown abc:abc {} + 2>/dev/null || chown -R abc:abc "$target"
+}
+
 # permissions (skip chown on network shares for bind mounts, but still fix /app)
 if [ "${NETWORK_SHARE_MODE,,}" = "true" ] || [ "${NETWORK_SHARE_MODE}" = "1" ] || [ "${NETWORK_SHARE_MODE,,}" = "yes" ] || [ "${NETWORK_SHARE_MODE,,}" = "on" ]; then
   echo "[cwa-init] NETWORK_SHARE_MODE=true detected; skipping initial chown of /config"
-  chown -R abc:abc /app/calibre-web-automated/cps/cache
+  chown_if_needed /app/calibre-web-automated/cps/cache
 else
-  chown -R abc:abc \
-    /config \
-    /app/calibre-web-automated/cps/cache
+  chown_if_needed /config
+  chown_if_needed /app/calibre-web-automated/cps/cache
 fi
 
 export CALIBRE_DBPATH=/config
@@ -273,10 +280,10 @@ for d in "${requiredDirs[@]}"; do
         ;;
     esac
   fi
-  chown -R abc:abc "$d"
+  chown_if_needed "$d"
   if [[ $? == 0 ]]; then
     echo "[cwa-init] Successfully set permissions for '$d'!"
-  elif [[ $? > 0 ]]; then
+  else
     echo "[cwa-init] Service could not successfully set permissions for '$d' (see errors above)."
   fi
 done

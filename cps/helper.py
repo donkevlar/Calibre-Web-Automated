@@ -872,12 +872,12 @@ def get_cover_on_failure():
 
 
 def get_book_cover(book_id, resolution=None):
-    book = calibre_db.get_filtered_book(book_id, allow_show_archived=True)
+    book = calibre_db.get_filtered_book_cover_info(book_id, allow_show_archived=True)
     return get_book_cover_internal(book, resolution=resolution)
 
 
 def get_book_cover_with_uuid(book_uuid, resolution=None):
-    book = calibre_db.get_book_by_uuid(book_uuid)
+    book = calibre_db.get_book_cover_info_by_uuid(book_uuid)
     if not book:
         return  # allows kobo.HandleCoverImageRequest to proxy request
     return get_book_cover_internal(book, resolution=resolution)
@@ -894,9 +894,10 @@ def get_book_cover_internal(book, resolution=None):
         # Send the book cover thumbnail if it exists in cache
         if resolution:
             cache = fs.FileSystem()
-            # Check for both webp and jpg thumbnails, generate missing ones
-            webp_thumb = get_book_cover_thumbnail_by_format(book, resolution, 'webp')
-            jpg_thumb = get_book_cover_thumbnail_by_format(book, resolution, 'jpg')
+            # Check for both webp and jpg thumbnails in a single DB query
+            thumbs_by_fmt = get_book_cover_thumbnails_by_formats(book, resolution, ('webp', 'jpg'))
+            webp_thumb = thumbs_by_fmt.get('webp')
+            jpg_thumb = thumbs_by_fmt.get('jpg')
 
             # Check if files actually exist on disk
             webp_exists = webp_thumb and cache.get_cache_file_exists(webp_thumb.filename, CACHE_TYPE_THUMBNAILS)
@@ -985,6 +986,24 @@ def get_book_cover_thumbnail(book, resolution):
                 .filter(ub.Thumbnail.resolution == resolution)
                 .filter(or_(ub.Thumbnail.expiration.is_(None), ub.Thumbnail.expiration > datetime.now(timezone.utc)))
                 .first())
+
+
+def get_book_cover_thumbnails_by_formats(book, resolution, formats=('webp', 'jpg')):
+    """Fetch cover thumbnails for multiple formats in a single query."""
+    result = {}
+    if book and book.has_cover:
+        rows = (ub.session
+                .query(ub.Thumbnail)
+                .filter(ub.Thumbnail.type == THUMBNAIL_TYPE_COVER)
+                .filter(ub.Thumbnail.entity_id == book.id)
+                .filter(ub.Thumbnail.resolution == resolution)
+                .filter(ub.Thumbnail.format.in_(formats))
+                .filter(or_(ub.Thumbnail.expiration.is_(None), ub.Thumbnail.expiration > datetime.now(timezone.utc)))
+                .all())
+        for row in rows:
+            if row.format not in result:
+                result[row.format] = row
+    return result
 
 
 def get_book_cover_thumbnail_by_format(book, resolution, format):

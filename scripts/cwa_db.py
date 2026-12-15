@@ -7,6 +7,7 @@
 import sqlite3
 import sys
 import os
+import threading
 from sqlite3 import Error as sqlError
 import re
 from datetime import datetime
@@ -15,12 +16,17 @@ from tabulate import tabulate
 
 
 class CWA_DB:
+    _init_lock = threading.Lock()
+    _schema_cache: dict[str, tuple[list[str], list[str], dict]] = {}
+    _initialized_dbs: dict[str, tuple[int, int]] = {}
+
     def __init__(self, verbose=False):
         self.verbose = verbose
 
         self.db_file = "cwa.db"
         # CWA_DB_PATH lets tests point at an isolated directory; production always uses /config/
         self.db_path = os.path.join(os.environ.get("CWA_DB_PATH", "/config"), "")
+        self.db_full_path = os.path.abspath(os.path.join(self.db_path, self.db_file))
         self.con, self.cur = self.connect_to_db() # type: ignore
 
         # Support both Docker and CI environments for schema path
@@ -36,14 +42,79 @@ class CWA_DB:
             "cwa_duplicate_book_keys",
             "cwa_duplicate_resolutions",
         ]
-        self.tables, self.schema = self.make_tables()
 
-        self.cwa_default_settings = self.get_cwa_default_settings()
-        self.ensure_settings_schema_match()
-        self.match_stat_table_columns_with_schema()
-        self.ensure_scheduled_jobs_schema()
-        self.set_default_settings()
+        # Load parsed schema & default settings from process-wide cache
+        self.tables, self.schema, self.cwa_default_settings = self._load_cached_schema()
+
+        # Run full DDL & schema reconciliation only once per process per DB file inode
+        needs_init = True
+        with CWA_DB._init_lock:
+            db_ident = self._get_db_file_identity()
+            if db_ident is not None and CWA_DB._initialized_dbs.get(self.db_full_path) == db_ident:
+                needs_init = False
+
+            if needs_init:
+                self.tables, self.schema = self.make_tables()
+                self.ensure_settings_schema_match()
+                self.match_stat_table_columns_with_schema()
+                self.ensure_scheduled_jobs_schema()
+                self.set_default_settings()
+                db_ident = self._get_db_file_identity()
+                if db_ident is not None:
+                    CWA_DB._initialized_dbs[self.db_full_path] = db_ident
+
         self.cwa_settings = self.get_cwa_settings()
+
+    def _get_db_file_identity(self) -> tuple[int, int] | None:
+        try:
+            st = os.stat(self.db_full_path)
+            if st.st_size > 0:
+                return (st.st_dev, st.st_ino)
+        except OSError:
+            pass
+        return None
+
+    def _load_cached_schema(self) -> tuple[list[str], list[str], dict]:
+        cached = CWA_DB._schema_cache.get(self.schema_path)
+        if cached is not None:
+            tables, schema, defaults = cached
+            return list(tables), list(schema), dict(defaults)
+
+        schema = []
+        with open(self.schema_path, 'r') as f:
+            for line in f:
+                if line != "\n":
+                    schema.append(line)
+        tables = "".join(schema).split(';')
+        tables.pop(-1)
+        for x in range(len(tables)):
+            tables[x] = tables[x] + ";"
+
+        self.tables = tables
+        self.schema = schema
+        defaults = self.get_cwa_default_settings()
+        CWA_DB._schema_cache[self.schema_path] = (list(tables), list(schema), dict(defaults))
+        return list(tables), list(schema), dict(defaults)
+
+    def close(self) -> None:
+        """Close the underlying SQLite cursor and connection."""
+        try:
+            if getattr(self, 'cur', None) is not None:
+                self.cur.close()
+        except Exception:
+            pass
+        try:
+            if getattr(self, 'con', None) is not None:
+                self.con.close()
+        except Exception:
+            pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        self.close()
+        return False
 
 
     def connect_to_db(self) -> tuple[sqlite3.Connection, sqlite3.Cursor] | None:
@@ -58,6 +129,15 @@ class CWA_DB:
             sys.exit(0)
         if con:
             cur = con.cursor()
+            try:
+                cur.execute("PRAGMA busy_timeout=30000")
+                cur.execute("PRAGMA temp_store=MEMORY")
+                nsm = os.environ.get("NETWORK_SHARE_MODE", "false").lower() in ("1", "true", "yes", "on")
+                if not nsm:
+                    cur.execute("PRAGMA journal_mode=WAL")
+                    cur.execute("PRAGMA synchronous=NORMAL")
+            except Exception:
+                pass
             if self.verbose:
                 print("[cwa-db]: Connection with the CWA Enforcement DB Successful!")
             return con, cur
@@ -65,19 +145,10 @@ class CWA_DB:
 
     def make_tables(self) -> tuple[list[str], list[str]]:
         """Creates the tables for the CWA DB if they don't already exist"""
-        schema = []
-        with open(self.schema_path, 'r') as f:
-            for line in f:
-                if line != "\n":
-                    schema.append(line)
-        tables = "".join(schema)
-        tables = tables.split(';')
-        tables.pop(-1)
-        for x in range(len(tables)):
-            tables[x] = tables[x] + ";"
+        tables, schema, _ = self._load_cached_schema()
         for table in tables:
             self.cur.execute(table)
-            self.con.commit()
+        self.con.commit()
 
         return tables, schema
 
@@ -377,9 +448,9 @@ class CWA_DB:
         current_column_names = {}
         for table in self.stats_tables:
             try:
-                self.cur.execute(f"SELECT * FROM {table}")
-                setting_names = [header[0] for header in self.cur.description]
-                current_column_names |= {table:setting_names}
+                rows = self.cur.execute(f"PRAGMA table_info({table})").fetchall()
+                setting_names = [row[1] for row in rows]
+                current_column_names |= {table: setting_names}
             except sqlite3.OperationalError:
                 # Table might not exist yet if it's new, skip it for now
                 # It will be created by make_tables() if it doesn't exist
@@ -489,14 +560,16 @@ class CWA_DB:
 
     def get_cwa_settings(self) -> dict:
         """Gets the current cwa_settings values from the table of the same name in cwa.db and returns them as a dict"""
-        self.cur.execute("SELECT * FROM cwa_settings")
-        if self.cur.fetchall() == []: # If settings table is empty, populates it with default values
+        self.cur.execute("SELECT * FROM cwa_settings LIMIT 1")
+        row = self.cur.fetchone()
+        if row is None:  # If settings table is empty, populates it with default values
             self.cur.execute("INSERT INTO cwa_settings DEFAULT VALUES;")
             self.con.commit()
-            
-        self.cur.execute("SELECT * FROM cwa_settings")
+            self.cur.execute("SELECT * FROM cwa_settings LIMIT 1")
+            row = self.cur.fetchone()
+
         headers = [header[0] for header in self.cur.description]
-        cwa_settings = [dict(zip(headers,row)) for row in self.cur.fetchall()][0]
+        cwa_settings = dict(zip(headers, row))
 
         # Define default values for new columns (in case db doesn't have them yet)
         schema_defaults = {

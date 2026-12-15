@@ -1,28 +1,46 @@
-README_images
-docker-compose.yml
+# VCS and CI/CD
 .git
 .github
 .gitignore
-.github/workflows
 .gitattributes
-.po~
-build.sh
-README.md
-LICENSE
-Dockerfile
-.dockerignore
-build.sh
+.editorconfig
+.devcontainer
 .history
-docker-compose.yml.dev
+
+# Documentation and media
+README.md
+README_images
+LICENSE
+CONTRIBUTORS
 changelogs
 cwa-wiki
 wiki_images
-.devcontainer
+kubernetes
+*.md
 
-# Test infrastructure (not needed in production image)
+# Build and packaging artifacts
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.yml.dev
+build.sh
+messages.pot
+babel.cfg
+.po~
+
+# Test and dev infrastructure (not needed in runtime image)
 tests/
 pytest.ini
+run_tests.sh
 requirements-dev.txt
-TEST*.md
-TESTING*.md
 .pytest_cache/
+.coverage
+coverage.xml
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]

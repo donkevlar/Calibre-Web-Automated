@@ -2,291 +2,223 @@
 
 # Simple Example Build Command:
 # docker build \
-# --tag crocodilestick/calibre-web-automated:dev \
-# --build-arg="BUILD_DATE=27-09-2024 12:06" \
-# --build-arg="VERSION=2.1.0-test-5" .
-
-# Good guide on how to set up a buildx builder here:
-# https://a-berahman.medium.com/simplifying-docker-multiplatform-builds-with-buildx-3d7efd670f58
-
-# Multi-Platform Example Build & Push Command:
-# docker buildx build \
-# --push \
-# --platform linux/amd64,linux/arm64, \
-# --build-arg="BUILD_DATE=02-08-2024 20:52" \
-# --build-arg="VERSION=2.1.0" \
-# --tag crocodilestick/calibre-web-automated:latest .
+#   --tag ghcr.io/<owner>/calibre-web-automated:unraid-test \
+#   --build-arg="BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+#   --build-arg="VERSION=unraid-test" .
 
 # ==========================================================================
-# STAGE 1: Dependencies - Install system packages and Python dependencies
+# STAGE 1: Dependencies - Build Python 3.14 venv, lsof, kepubify & Calibre
 # ==========================================================================
 ARG CALIBRE_RELEASE=9.1.0
 ARG KEPUBIFY_RELEASE=v4.0.4
+ARG PYTHON_VERSION=3.14
 
 FROM ghcr.io/linuxserver/baseimage-ubuntu:noble AS dependencies
 
 ARG CALIBRE_RELEASE
 ARG KEPUBIFY_RELEASE
+ARG PYTHON_VERSION
 
-# Set the default shell for the following RUN instructions to bash instead of sh
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-# STEP 1 - Install Required Packages
-RUN \
-  # STEP 1.1 - Add deadsnakes PPA for Python 3.13 and install required apt packages
-  echo "**** add deadsnakes PPA for Python 3.13 ****" && \
+# STEP 1 - Install build-only packages and Python 3.14 from deadsnakes PPA
+# Runtime-only libraries (Mesa/X11/ImageMagick/Ghostscript) are intentionally
+# omitted from this builder stage to cut build time and intermediate layer size.
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+  export DEBIAN_FRONTEND=noninteractive && \
+  echo "**** add deadsnakes PPA for Python ${PYTHON_VERSION} ****" && \
   apt-get update && \
   apt-get install -y --no-install-recommends software-properties-common && \
-  add-apt-repository ppa:deadsnakes/ppa && \
+  add-apt-repository -y ppa:deadsnakes/ppa && \
   apt-get update && \
   echo "**** install build packages ****" && \
   apt-get install -y --no-install-recommends \
-  build-essential \
-  libldap2-dev \
-  libsasl2-dev \
-  gettext \
-  python3.13-dev \
-  python3.13-venv \
-  curl && \
-  echo "**** install runtime packages ****" && \
-  apt-get install -y --no-install-recommends \
-  imagemagick \
-  ghostscript \
-  libldap2 \
-  libmagic1 \
-  libsasl2-2 \
-  libxi6 \
-  libxslt1.1 \
-  xdg-utils \
-  inotify-tools \
-  python3.13 \
-  nano \
-  sqlite3 \
-  zip && \
-  # STEP 1.2 - Install additional Calibre required packages
-  apt-get install -y --no-install-recommends \
-  libxtst6 \
-  libxrandr2 \
-  libxkbfile1 \
-  libxcomposite1 \
-  libxcursor1 \
-  libxfixes3 \
-  libxrender1 \
-  libopengl0 \
-  libnss3 \
-  libxkbcommon0 \
-  libegl1 \
-  libxdamage1 \
-  libgl1 \
-  libglx-mesa0 \
-  xz-utils \
-  binutils && \
+    build-essential \
+    curl \
+    libffi-dev \
+    libldap2-dev \
+    libsasl2-dev \
+    libssl-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    python${PYTHON_VERSION} \
+    python${PYTHON_VERSION}-dev \
+    python${PYTHON_VERSION}-venv \
+    xz-utils && \
   # Install lsof 4.99.5 from source to fix hanging issue with 4.95 (issue #654)
   echo "**** install lsof 4.99.5 from source ****" && \
   LSOF_VERSION="4.99.5" && \
-  curl -L "https://github.com/lsof-org/lsof/archive/${LSOF_VERSION}.tar.gz" -o /tmp/lsof.tar.gz && \
-  cd /tmp && \
-  tar -xzf lsof.tar.gz && \
-  cd "lsof-${LSOF_VERSION}" && \
+  curl -fsSL "https://github.com/lsof-org/lsof/archive/${LSOF_VERSION}.tar.gz" -o /tmp/lsof.tar.gz && \
+  tar -xzf /tmp/lsof.tar.gz -C /tmp && \
+  cd "/tmp/lsof-${LSOF_VERSION}" && \
   ./Configure -n linux && \
-  make && \
-  cp lsof /usr/bin/lsof && \
-  chmod 755 /usr/bin/lsof && \
+  make -j"$(nproc)" && \
+  install -m 755 lsof /usr/bin/lsof && \
   cd / && \
   rm -rf /tmp/lsof* && \
-  # Create python3 symlink to point to python3.13
-  ln -sf /usr/bin/python3.13 /usr/bin/python3 && \
-  # Install pip for Python 3.13
-  curl -sS https://bootstrap.pypa.io/get-pip.py | python3.13
+  ln -sf "/usr/bin/python${PYTHON_VERSION}" /usr/bin/python3
 
 # STEP 2 - Set up Python virtual environment
-RUN \
-  python3.13 -m venv /lsiopy && \
-  /lsiopy/bin/pip install -U --no-cache-dir \
-  pip \
-  wheel
+RUN --mount=type=cache,target=/root/.cache/pip \
+  python${PYTHON_VERSION} -m venv /lsiopy && \
+  /lsiopy/bin/pip install -U pip wheel setuptools
 
-# STEP 3 - Copy requirements files and install Python packages
-# Copy only requirements files first to leverage Docker layer caching
+# STEP 3 - Copy requirements files first to maximize Docker layer caching
 COPY --chown=abc:abc requirements.txt optional-requirements.txt /app/calibre-web-automated/
 
-RUN \
-  # STEP 3.1 - Installing the required python packages listed in 'requirements.txt' and 'optional-requirements.txt'
-  # HOWEVER, they are not pulled from PyPi directly, they are pulled from linuxserver's Ubuntu Wheel Index
-  # This is essentially a repository of precompiled some of the most popular packages with C/C++ source code
-  # This provides the install maximum compatibility with multiple different architectures including: x86_64, armv71 and aarch64
-  # You can read more about python wheels here: https://realpython.com/python-wheels/
-  /lsiopy/bin/pip install -U --no-cache-dir --find-links https://wheel-index.linuxserver.io/ubuntu/ -r \
-  /app/calibre-web-automated/requirements.txt -r /app/calibre-web-automated/optional-requirements.txt
+RUN --mount=type=cache,target=/root/.cache/pip \
+  /lsiopy/bin/pip install -U \
+    --find-links https://wheel-index.linuxserver.io/ubuntu/ \
+    -r /app/calibre-web-automated/requirements.txt \
+    -r /app/calibre-web-automated/optional-requirements.txt
 
 # STEP 4 - Install kepubify
 RUN \
   echo "**** install kepubify ****" && \
-  if [[ $KEPUBIFY_RELEASE == 'newest' ]]; then \
-  KEPUBIFY_RELEASE=$(curl -sX GET "https://api.github.com/repos/pgaskin/kepubify/releases/latest" \
-  | awk '/tag_name/{print $4;exit}' FS='[""]'); \
+  if [[ "${KEPUBIFY_RELEASE}" == "newest" ]]; then \
+    KEPUBIFY_RELEASE=$(curl -fsSL "https://api.github.com/repos/pgaskin/kepubify/releases/latest" \
+      | awk '/tag_name/{print $4;exit}' FS='[""]'); \
   fi && \
-  if [ "$(uname -m)" == "x86_64" ]; then \
-  curl -o \
-  /usr/bin/kepubify -L \
-  https://github.com/pgaskin/kepubify/releases/download/${KEPUBIFY_RELEASE}/kepubify-linux-64bit; \
-  elif [ "$(uname -m)" == "aarch64" ]; then \
-  curl -o \
-  /usr/bin/kepubify -L \
-  https://github.com/pgaskin/kepubify/releases/download/${KEPUBIFY_RELEASE}/kepubify-linux-arm64; \
-  fi && \
+  case "$(uname -m)" in \
+    x86_64)  KEPUBIFY_ARCH="64bit" ;; \
+    aarch64) KEPUBIFY_ARCH="arm64" ;; \
+    *)       echo "Unsupported arch: $(uname -m)" >&2; exit 1 ;; \
+  esac && \
+  curl -fsSL -o /usr/bin/kepubify \
+    "https://github.com/pgaskin/kepubify/releases/download/${KEPUBIFY_RELEASE}/kepubify-linux-${KEPUBIFY_ARCH}" && \
   chmod +x /usr/bin/kepubify
 
 # STEP 5 - Install Calibre
 RUN \
-  # STEP 5.1 - Make the /app/calibre directory for the installed files
   mkdir -p /app/calibre && \
-  # STEP 5.2 - Download the desired version of Calibre, determined by the CALIBRE_RELEASE variable and the architecture of the build environment
-  if [ "$(uname -m)" == "x86_64" ]; then \
-  curl -o \
-  /calibre.txz -L \
-  "https://download.calibre-ebook.com/${CALIBRE_RELEASE}/calibre-${CALIBRE_RELEASE}-x86_64.txz"; \
-  elif [ "$(uname -m)" == "aarch64" ]; then \
-  curl -o \
-  /calibre.txz -L \
-  "https://download.calibre-ebook.com/${CALIBRE_RELEASE}/calibre-${CALIBRE_RELEASE}-arm64.txz"; \
-  fi && \
-  # STEP 5.3 - Extract the downloaded file to /app/calibre
-  tar xf \
-  /calibre.txz -C \
-  /app/calibre && \
-  # STEP 5.3.1 - Remove the ABI tag from the extracted libQt6* files to allow them to be used on older kernels
-  # Removed in V3.1.4 because it was breaking Calibre features that require Qt6. Replaced with a kernel check in the cwa-init service
-  # STEP 5.4 - Delete the extracted calibre.txz to save space in final image
-  rm /calibre.txz
+  case "$(uname -m)" in \
+    x86_64)  CALIBRE_ARCH="x86_64" ;; \
+    aarch64) CALIBRE_ARCH="arm64" ;; \
+    *)       echo "Unsupported arch: $(uname -m)" >&2; exit 1 ;; \
+  esac && \
+  curl -fsSL -o /tmp/calibre.txz \
+    "https://download.calibre-ebook.com/${CALIBRE_RELEASE}/calibre-${CALIBRE_RELEASE}-${CALIBRE_ARCH}.txz" && \
+  tar xf /tmp/calibre.txz -C /app/calibre && \
+  rm -f /tmp/calibre.txz
 
 # ============================================================================
-# STAGE 2: Final - Build the final runtime image
+# STAGE 2: Final - Lean runtime image (no build toolchain, no duplicate Python)
 # ============================================================================
-FROM ghcr.io/linuxserver/baseimage-ubuntu:noble AS unrar-stage
 FROM ghcr.io/linuxserver/unrar:latest AS unrar
 
 FROM ghcr.io/linuxserver/baseimage-ubuntu:noble
 
-ARG BUILD_DATE
-ARG VERSION
-ARG CALIBRE_RELEASE
-ARG KEPUBIFY_RELEASE
+ARG BUILD_DATE=unknown
+ARG VERSION=dev
+ARG CALIBRE_RELEASE=9.1.0
+ARG KEPUBIFY_RELEASE=v4.0.4
+ARG PYTHON_VERSION=3.14
 
-LABEL build_version="Version:- ${VERSION}"
-LABEL build_date="${BUILD_DATE}"
-LABEL maintainer="CrocodileStick"
+LABEL build_version="Version:- ${VERSION}" \
+      build_date="${BUILD_DATE}" \
+      maintainer="CrocodileStick" \
+      org.opencontainers.image.title="Calibre-Web Automated" \
+      org.opencontainers.image.description="Automated eBook library manager built on Calibre-Web (Python ${PYTHON_VERSION}, optimized for Docker/Unraid)" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}" \
+      net.unraid.docker.webui="http://[IP]:[PORT:8083]/" \
+      net.unraid.docker.icon="https://raw.githubusercontent.com/crocodilestick/Calibre-Web-Automated/main/cps/static/favicon.ico"
 
-# Set the default shell for the following RUN instructions to bash instead of sh
-SHELL ["/bin/bash", "-c"]
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
-# Copy installed dependencies from the dependencies stage
+# Install only runtime packages (Python 3.14 installed cleanly once via apt, avoiding duplicate layers)
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+  export DEBIAN_FRONTEND=noninteractive && \
+  echo "**** add deadsnakes PPA for Python ${PYTHON_VERSION} runtime ****" && \
+  apt-get update && \
+  apt-get install -y --no-install-recommends software-properties-common && \
+  add-apt-repository -y ppa:deadsnakes/ppa && \
+  apt-get update && \
+  echo "**** install runtime packages ****" && \
+  apt-get install -y --no-install-recommends \
+    curl \
+    gettext \
+    ghostscript \
+    imagemagick \
+    inotify-tools \
+    libasound2t64 \
+    libegl1 \
+    libgl1 \
+    libglx-mesa0 \
+    libldap2 \
+    libmagic1 \
+    libnss3 \
+    libopengl0 \
+    libsasl2-2 \
+    libxcomposite1 \
+    libxcursor1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxi6 \
+    libxkbcommon0 \
+    libxkbfile1 \
+    libxrandr2 \
+    libxrender1 \
+    libxslt1.1 \
+    libxtst6 \
+    nano \
+    python${PYTHON_VERSION} \
+    sqlite3 \
+    xdg-utils \
+    xz-utils \
+    zip && \
+  ln -sf "/usr/bin/python${PYTHON_VERSION}" /usr/bin/python3 && \
+  apt-get -y purge software-properties-common && \
+  apt-get -y autoremove && \
+  rm -rf \
+    /tmp/* \
+    /var/lib/apt/lists/* \
+    /var/tmp/* \
+    /root/.cache
+
+# Copy prebuilt runtime artifacts from dependencies and unrar stages
 COPY --from=dependencies /lsiopy /lsiopy
 COPY --from=dependencies /usr/bin/kepubify /usr/bin/kepubify
 COPY --from=dependencies /app/calibre /app/calibre
 COPY --from=dependencies /usr/bin/lsof /usr/bin/lsof
-COPY --from=dependencies /usr/bin/python3.13 /usr/bin/python3.13
-COPY --from=dependencies /usr/lib/python3.13 /usr/lib/python3.13
-
-# Install only runtime packages (no build tools)
-RUN \
-  echo "**** add deadsnakes PPA for Python 3.13 runtime ****" && \
-  apt-get update && \
-  apt-get install -y --no-install-recommends software-properties-common && \
-  add-apt-repository ppa:deadsnakes/ppa && \
-  apt-get update && \
-  echo "**** install runtime packages ****" && \
-  apt-get install -y --no-install-recommends \
-  imagemagick \
-  ghostscript \
-  libldap2 \
-  libmagic1 \
-  libsasl2-2 \
-  libxi6 \
-  libxslt1.1 \
-  xdg-utils \
-  inotify-tools \
-  python3.13 \
-  nano \
-  sqlite3 \
-  zip \
-  gettext \
-  libasound2t64 \
-  libxtst6 \
-  libxrandr2 \
-  libxkbfile1 \
-  libxcomposite1 \
-  libxcursor1 \
-  libxfixes3 \
-  libxrender1 \
-  libopengl0 \
-  libnss3 \
-  libxkbcommon0 \
-  libegl1 \
-  libxdamage1 \
-  libgl1 \
-  libglx-mesa0 \
-  xz-utils \
-  curl && \
-  # Create python3 symlink to point to python3.13
-  ln -sf /usr/bin/python3.13 /usr/bin/python3 && \
-  # Cleanup
-  apt-get -y purge software-properties-common && \
-  apt-get -y autoremove && \
-  rm -rf \
-  /tmp/* \
-  /var/lib/apt/lists/* \
-  /var/tmp/* \
-  /root/.cache
-
-# STEP 6 - Copy application files
-# Copy the rest of the application code (changes most frequently)
-COPY --chown=abc:abc . /app/calibre-web-automated/
-
-# STEP 7 - Configure application
-RUN \
-  # STEP 7.1 - Move contents of /app/calibre-web-automated/root to / and delete the /app/calibre-web-automated/root directory
-  cp -R /app/calibre-web-automated/root/* / && \
-  rm -R /app/calibre-web-automated/root/ && \
-  # STEP 7.2 - Run CWA install script to make required dirs, set script permissions and add aliases for CLI commands  ect.
-  chmod +x /app/calibre-web-automated/scripts/setup-cwa.sh && \
-  /app/calibre-web-automated/scripts/setup-cwa.sh && \
-  # STEP 7.3 - Create koplugin.zip from KOReader plugin folder
-  echo "~~~~ Creating koplugin.zip from KOReader plugin folder... ~~~~" && \
-  if [ -d "/app/calibre-web-automated/koreader/plugins/cwasync.koplugin" ]; then \
-  cd /app/calibre-web-automated/koreader/plugins && \
-  # Calculate digest of all files in the plugin for debugging purposes
-  echo "Calculating digest of plugin files..." && \
-  PLUGIN_DIGEST=$(find cwasync.koplugin -type f -name "*.lua" -o -name "*.json" | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) && \
-  echo "Plugin digest: $PLUGIN_DIGEST" && \
-  # Create a file named after the digest inside the plugin folder
-  echo "Plugin files digest: $PLUGIN_DIGEST" > cwasync.koplugin/${PLUGIN_DIGEST}.digest && \
-  echo "Build date: $(date)" >> cwasync.koplugin/${PLUGIN_DIGEST}.digest && \
-  echo "Files included:" >> cwasync.koplugin/${PLUGIN_DIGEST}.digest && \
-  find cwasync.koplugin -type f -name "*.lua" -o -name "*.json" | sort >> cwasync.koplugin/${PLUGIN_DIGEST}.digest && \
-  zip -r koplugin.zip cwasync.koplugin/ && \
-  echo "Created koplugin.zip from cwasync.koplugin folder with digest file: ${PLUGIN_DIGEST}.digest"; \
-  else \
-  echo "Warning: cwasync.koplugin folder not found, skipping zip creation"; \
-  fi && \
-  # STEP 7.4 - Move koplugin.zip to static directory
-  if [ -f "/app/calibre-web-automated/koreader/plugins/koplugin.zip" ]; then \
-  mkdir -p /app/calibre-web-automated/cps/static && \
-  cp /app/calibre-web-automated/koreader/plugins/koplugin.zip /app/calibre-web-automated/cps/static/ && \
-  echo "Moved koplugin.zip to static directory"; \
-  else \
-  echo "Warning: koplugin.zip not found, skipping move to static directory"; \
-  fi && \
-  # STEP 7.5 - ADD files referencing the versions of the installed main packages
-  echo "$VERSION" >| /app/CWA_RELEASE && \
-  echo "$KEPUBIFY_RELEASE" >| /app/KEPUBIFY_RELEASE && \
-  echo "$CALIBRE_RELEASE" > /CALIBRE_RELEASE
-
-# Add unrar from unrar stage
 COPY --from=unrar /usr/bin/unrar-ubuntu /usr/bin/unrar
 
-# Set calibre environment variable
-ENV CALIBRE_CONFIG_DIR=/config/.config/calibre
+# STEP 6 - Copy application files (changes most frequently -> last for optimal layer caching)
+COPY --chown=abc:abc . /app/calibre-web-automated/
+
+# STEP 7 - Configure application, compile translations & bytecode
+RUN \
+  cp -R /app/calibre-web-automated/root/* / && \
+  rm -rf /app/calibre-web-automated/root/ && \
+  chmod +x /app/calibre-web-automated/scripts/setup-cwa.sh && \
+  /app/calibre-web-automated/scripts/setup-cwa.sh && \
+  echo "~~~~ Creating koplugin.zip from KOReader plugin folder... ~~~~" && \
+  if [ -d "/app/calibre-web-automated/koreader/plugins/cwasync.koplugin" ]; then \
+    cd /app/calibre-web-automated/koreader/plugins && \
+    PLUGIN_DIGEST=$(find cwasync.koplugin -type f \( -name "*.lua" -o -name "*.json" \) | sort | xargs sha256sum | sha256sum | cut -d' ' -f1) && \
+    echo "Plugin digest: $PLUGIN_DIGEST" && \
+    { \
+      echo "Plugin files digest: $PLUGIN_DIGEST"; \
+      echo "Build date: $(date -u)"; \
+      echo "Files included:"; \
+      find cwasync.koplugin -type f \( -name "*.lua" -o -name "*.json" \) | sort; \
+    } > "cwasync.koplugin/${PLUGIN_DIGEST}.digest" && \
+    zip -r koplugin.zip cwasync.koplugin/ && \
+    mkdir -p /app/calibre-web-automated/cps/static && \
+    cp /app/calibre-web-automated/koreader/plugins/koplugin.zip /app/calibre-web-automated/cps/static/; \
+  else \
+    echo "Warning: cwasync.koplugin folder not found, skipping zip creation"; \
+  fi && \
+  # Pre-compile Python bytecode for faster container startup and script execution
+  /lsiopy/bin/python3 -m compileall -q /app/calibre-web-automated/cps /app/calibre-web-automated/scripts && \
+  chown -R abc:abc /app/calibre-web-automated/cps /app/calibre-web-automated/scripts && \
+  echo "${VERSION}" >| /app/CWA_RELEASE && \
+  echo "${KEPUBIFY_RELEASE}" >| /app/KEPUBIFY_RELEASE && \
+  echo "${CALIBRE_RELEASE}" > /CALIBRE_RELEASE
+
+ENV CALIBRE_CONFIG_DIR=/config/.config/calibre \
+    PYTHONUNBUFFERED=1
 
 # Ports and volumes
 WORKDIR /config

@@ -21,7 +21,7 @@ import sqlite3
 from sqlalchemy import create_engine, event
 from sqlalchemy import Table, Column, ForeignKey, CheckConstraint
 from sqlalchemy import String, Integer, Boolean, TIMESTAMP, Float
-from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, object_session
+from sqlalchemy.orm import relationship, sessionmaker, scoped_session, joinedload, selectinload, noload, object_session
 from sqlalchemy.orm.collections import InstrumentedList
 from sqlalchemy.ext.declarative import DeclarativeMeta
 from sqlalchemy.exc import OperationalError
@@ -36,7 +36,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 from .cw_login import current_user
 from flask_babel import gettext as _
 from flask_babel import get_locale
-from flask import flash
+from flask import flash, g, has_request_context
 
 from . import logger, ub, isoLanguages
 from .pagination import Pagination
@@ -814,11 +814,22 @@ class CalibreDB:
                                            pool_timeout=60)
                 # Each thread gets its own connection: SQLite's per-connection mutex and the GIL
                 # deadlock when two threads share one connection and either runs a Python UDF.
-                def _attach(dbapi_connection, connection_record, _db=dbpath, _app=app_db_path):
+                nsm = os.getenv('NETWORK_SHARE_MODE', 'False').lower() in ('1', 'true', 'yes', 'on')
+
+                def _attach(dbapi_connection, connection_record, _db=dbpath, _app=app_db_path, _nsm=nsm):
                     _on_sqlite_connect(dbapi_connection, connection_record)
                     cur = dbapi_connection.cursor()
                     cur.execute("attach database ? as calibre", (_db,))
                     cur.execute("attach database ? as app_settings", (_app,))
+                    try:
+                        cur.execute("PRAGMA temp_store=MEMORY")
+                        cur.execute("PRAGMA cache_size=-16000")
+                        cur.execute("PRAGMA busy_timeout=30000")
+                        if not _nsm:
+                            cur.execute("PRAGMA calibre.synchronous=NORMAL")
+                            cur.execute("PRAGMA app_settings.synchronous=NORMAL")
+                    except Exception:
+                        pass
                     cur.close()
                 event.listen(cls.engine, "connect", _attach)
                 with cls.engine.begin() as connection:
@@ -930,6 +941,23 @@ class CalibreDB:
                                             int(current_user.id) == ub.ArchivedBook.user_id), isouter=True)
                 .filter(self.common_filters(allow_show_archived)).first())
 
+    def get_filtered_book_cover_info(self, book_id, allow_show_archived=True):
+        """Lightweight book lookup for cover serving: skips eager-loading all relationships."""
+        self.ensure_session()
+        return (self.session.query(Books)
+                .options(noload('*'))
+                .filter(Books.id == book_id)
+                .filter(self.common_filters(allow_show_archived))
+                .first())
+
+    def get_book_cover_info_by_uuid(self, book_uuid):
+        """Lightweight book lookup by UUID for cover serving."""
+        self.ensure_session()
+        return (self.session.query(Books)
+                .options(noload('*'))
+                .filter(Books.uuid == book_uuid)
+                .first())
+
     def get_book_by_uuid(self, book_uuid):
         self.ensure_session()
         return self.session.query(Books).filter(Books.uuid == book_uuid).first()
@@ -971,12 +999,19 @@ class CalibreDB:
     # Language and content filters for displaying in the UI
     def common_filters(self, allow_show_archived=False, return_all_languages=False, viewing_tag_id=None):
         if not allow_show_archived:
-            archived_books = (ub.session.query(ub.ArchivedBook)
-                              .filter(ub.ArchivedBook.user_id==int(current_user.id))
-                              .filter(ub.ArchivedBook.is_archived==True)
-                              .all())
-            archived_book_ids = [archived_book.book_id for archived_book in archived_books]
-            archived_filter = Books.id.notin_(archived_book_ids)
+            user_id = int(current_user.id)
+            cache_key = f'_cwa_archived_book_ids_{user_id}'
+            if has_request_context() and hasattr(g, cache_key):
+                archived_book_ids = getattr(g, cache_key)
+            else:
+                archived_rows = (ub.session.query(ub.ArchivedBook.book_id)
+                                 .filter(ub.ArchivedBook.user_id == user_id)
+                                 .filter(ub.ArchivedBook.is_archived == True)
+                                 .all())
+                archived_book_ids = [row[0] for row in archived_rows]
+                if has_request_context():
+                    setattr(g, cache_key, archived_book_ids)
+            archived_filter = Books.id.notin_(archived_book_ids) if archived_book_ids else true()
         else:
             archived_filter = true()
 
@@ -1076,14 +1111,14 @@ class CalibreDB:
         pagesize = pagesize or self.config.config_books_per_page
         if current_user.show_detail_random():
             random_query = self.generate_linked_query(config_read_column, database)
-            # Eagerly load template relationships to prevent detached lazy-load
-            # failures if another request tears down the shared scoped session.
+            # Eagerly load template relationships with selectinload to avoid Cartesian
+            # row multiplication from joining four one-to-many tables simultaneously.
             if database == Books:
                 random_query = random_query.options(
-                    joinedload(Books.authors),
-                    joinedload(Books.data),
-                    joinedload(Books.series),
-                    joinedload(Books.ratings),
+                    selectinload(Books.authors),
+                    selectinload(Books.data),
+                    selectinload(Books.series),
+                    selectinload(Books.ratings),
                 )
             randm = (random_query.filter(self.common_filters(allow_show_archived, viewing_tag_id=viewing_tag_id))
                      .order_by(func.random())
@@ -1095,14 +1130,14 @@ class CalibreDB:
         else:
             query = self.session.query(database)
         
-        # Eagerly load template relationships to prevent DetachedInstanceError
-        # during rendering under concurrent status/notification requests.
+        # Eagerly load template relationships with selectinload to prevent DetachedInstanceError
+        # without incurring a 4-way SQL Cartesian join.
         if database == Books:
             query = query.options(
-                joinedload(Books.authors),
-                joinedload(Books.data),
-                joinedload(Books.series),
-                joinedload(Books.ratings),
+                selectinload(Books.authors),
+                selectinload(Books.data),
+                selectinload(Books.series),
+                selectinload(Books.ratings),
             )
         
         off = int(int(pagesize) * (page - 1))
@@ -1141,35 +1176,39 @@ class CalibreDB:
 
     # Orders all Authors in the list according to authors sort
     def order_authors(self, entries, list_return=False, combined=False):
-        self.ensure_session()
+        # Order each book's already-loaded authors in memory (zero extra SQL queries).
         for entry in entries:
-            if combined:
-                sort_authors = entry.Books.author_sort.split('&')
-                ids = [a.id for a in entry.Books.authors]
+            book = entry.Books if combined else entry
+            book_authors = list(book.authors)
+            if len(book_authors) > 1 and book.author_sort:
+                sort_authors = book.author_sort.split('&')
+                authors_by_sort = {}
+                remaining_ids = set()
+                for author in book_authors:
+                    remaining_ids.add(author.id)
+                    authors_by_sort.setdefault(author.sort, []).append(author)
 
+                authors_ordered = []
+                for auth in sort_authors:
+                    auth = strip_whitespaces(auth)
+                    if not auth:
+                        continue
+                    matches = authors_by_sort.get(auth)
+                    if not matches:
+                        log.debug("Author '%s' not found in book authors for sort order", auth)
+                        continue
+                    for author in matches:
+                        if author.id in remaining_ids:
+                            authors_ordered.append(author)
+                            remaining_ids.remove(author.id)
+
+                if remaining_ids:
+                    for author in book_authors:
+                        if author.id in remaining_ids:
+                            authors_ordered.append(author)
+                            remaining_ids.remove(author.id)
             else:
-                sort_authors = entry.author_sort.split('&')
-                ids = [a.id for a in entry.authors]
-            authors_ordered = list()
-            # error = False
-            for auth in sort_authors:
-                auth = strip_whitespaces(auth)
-                # Skip empty author strings to prevent spurious errors
-                if not auth:
-                    continue
-                results = self.session.query(Authors).filter(Authors.sort == auth).all()
-                # ToDo: How to handle not found author name
-                if not len(results):
-                    log.error("Author '{}' not found to display name in right order".format(auth))
-                    # error = True
-                    break
-                for r in results:
-                    if r.id in ids:
-                        authors_ordered.append(r)
-                        ids.remove(r.id)
-            for author_id in ids:
-                result = self.session.query(Authors).filter(Authors.id == author_id).first()
-                authors_ordered.append(result)
+                authors_ordered = book_authors
 
             if list_return:
                 if combined:

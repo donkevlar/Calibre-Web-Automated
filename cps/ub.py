@@ -390,6 +390,9 @@ class Anonymous(AnonymousUserMixin, UserBase):
 
 class User_Sessions(Base):
     __tablename__ = 'user_session'
+    __table_args__ = (
+        Index('ix_user_session_user_key', 'user_id', 'session_key'),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('user.id'))
@@ -555,6 +558,9 @@ class ShelfArchive(Base):
 
 class ReadBook(Base):
     __tablename__ = 'book_read_link'
+    __table_args__ = (
+        Index('ix_book_read_link_user_book', 'user_id', 'book_id'),
+    )
 
     STATUS_UNREAD = 0
     STATUS_FINISHED = 1
@@ -588,6 +594,10 @@ class Bookmark(Base):
 # Baseclass representing books that are archived on the user's Kobo device.
 class ArchivedBook(Base):
     __tablename__ = 'archived_book'
+    __table_args__ = (
+        Index('ix_archived_book_user_book', 'user_id', 'book_id'),
+        Index('ix_archived_book_user_archived', 'user_id', 'is_archived'),
+    )
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('user.id'))
@@ -598,6 +608,9 @@ class ArchivedBook(Base):
 
 class KoboSyncedBooks(Base):
     __tablename__ = 'kobo_synced_books'
+    __table_args__ = (
+        Index('ix_kobo_synced_books_user_book', 'user_id', 'book_id'),
+    )
     id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column(Integer, ForeignKey('user.id'))
     book_id = Column(Integer)
@@ -827,6 +840,9 @@ def filename(context):
 
 class Thumbnail(Base):
     __tablename__ = 'thumbnail'
+    __table_args__ = (
+        Index('ix_thumbnail_lookup', 'type', 'entity_id', 'resolution', 'format'),
+    )
 
     id = Column(Integer, primary_key=True)
     entity_id = Column(Integer)
@@ -1114,6 +1130,22 @@ def migrate_shelf_table(engine, _session):
         _run_ddl_with_retry(engine, "ALTER TABLE shelf ADD column 'kobo_sync' Boolean DEFAULT 0")
 
 
+def _ensure_performance_indexes(engine):
+    """Create composite indexes on hot app.db tables for existing databases."""
+    statements = [
+        "CREATE INDEX IF NOT EXISTS ix_user_session_user_key ON user_session (user_id, session_key)",
+        "CREATE INDEX IF NOT EXISTS ix_book_read_link_user_book ON book_read_link (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_archived_book_user_book ON archived_book (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_archived_book_user_archived ON archived_book (user_id, is_archived)",
+        "CREATE INDEX IF NOT EXISTS ix_kobo_synced_books_user_book ON kobo_synced_books (user_id, book_id)",
+        "CREATE INDEX IF NOT EXISTS ix_thumbnail_lookup ON thumbnail (type, entity_id, resolution, format)",
+    ]
+    try:
+        _run_ddl_with_retry(engine, statements)
+    except Exception as e:
+        log.warning("Failed to ensure app.db performance indexes: %s", e)
+
+
 # Migrate database to current version, has to be updated after every database change. Currently migration from
 # maybe 4/5 versions back to current should work.
 # Migration is done by checking if relevant columns are existing, and then adding rows with SQL commands
@@ -1127,6 +1159,7 @@ def migrate_Database(_session):
     migrate_oauth_provider_table(engine, _session)
     migrate_config_table(engine, _session)
     migrate_magic_shelf_table(engine, _session)
+    _ensure_performance_indexes(engine)
 
     # Ensure progress syncing tables in app.db (user-related tables)
     from .progress_syncing.models import ensure_app_db_tables
@@ -1286,10 +1319,32 @@ def create_system_magic_shelves_for_user(user_id):
         return 0
 
 
+def _attach_sqlite_pragmas(engine):
+    """Tune SQLite connections for app.db while respecting NETWORK_SHARE_MODE."""
+    nsm = os.environ.get("NETWORK_SHARE_MODE", "false").lower() in ("1", "true", "yes", "on")
+
+    def _on_connect(dbapi_connection, _connection_record):
+        cur = dbapi_connection.cursor()
+        try:
+            cur.execute("PRAGMA busy_timeout=30000")
+            cur.execute("PRAGMA temp_store=MEMORY")
+            cur.execute("PRAGMA cache_size=-8000")
+            if not nsm:
+                cur.execute("PRAGMA journal_mode=WAL")
+                cur.execute("PRAGMA synchronous=NORMAL")
+        except Exception:
+            pass
+        finally:
+            cur.close()
+
+    event.listen(engine, "connect", _on_connect)
+
+
 def init_db_thread():
     global app_DB_path
     engine = create_engine('sqlite:///{0}'.format(app_DB_path), echo=False,
                            connect_args={'timeout': 30})
+    _attach_sqlite_pragmas(engine)
 
     Session = scoped_session(sessionmaker())
     Session.configure(bind=engine)
@@ -1304,6 +1359,7 @@ def init_db(app_db_path):
     app_DB_path = app_db_path
     engine = create_engine('sqlite:///{0}'.format(app_db_path), echo=False,
                            connect_args={'timeout': 30})
+    _attach_sqlite_pragmas(engine)
 
     Session = scoped_session(sessionmaker())
     Session.configure(bind=engine)
@@ -1375,6 +1431,7 @@ def password_change(user_credentials=None):
 def get_new_session_instance():
     new_engine = create_engine('sqlite:///{0}'.format(app_DB_path), echo=False,
                                connect_args={'timeout': 30})
+    _attach_sqlite_pragmas(new_engine)
     new_session = scoped_session(sessionmaker())
     new_session.configure(bind=new_engine)
 

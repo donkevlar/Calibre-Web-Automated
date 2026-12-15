@@ -1,0 +1,220 @@
+name: Build & Publish Docker Image (Unraid Test)
+
+# Builds, smoke-tests, and publishes an x86_64 (linux/amd64) testing Docker image
+# ready to pull directly into Unraid from GitHub Container Registry (GHCR).
+# Uses GitHub-hosted runners and the built-in GITHUB_TOKEN (no extra secrets required).
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'test/**'
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'requirements.txt'
+      - 'optional-requirements.txt'
+      - 'pyproject.toml'
+      - 'cps.py'
+      - 'dirs.json'
+      - 'cps/**'
+      - 'scripts/**'
+      - 'root/**'
+      - 'empty_library/**'
+      - 'koreader/**'
+      - '.github/workflows/docker-unraid-test.yml'
+  workflow_dispatch:
+    inputs:
+      custom_tag:
+        description: 'Optional extra Docker tag (e.g. unraid-exp-1)'
+        required: false
+        default: ''
+      push_dockerhub:
+        description: 'Also push to Docker Hub (requires DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-unraid-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-publish-unraid:
+    name: Build, Verify & Publish (linux/amd64 for Unraid)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare image metadata and tags
+        id: prep
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKERHUB_PA_TOKEN }}
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO_LOWER=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=7 HEAD)
+          BUILD_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          IMAGE_NAME="${{ env.REGISTRY }}/${OWNER_LOWER}/${REPO_LOWER}"
+
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            PRIMARY_TAG="unraid-test"
+            EXTRA_TAG="test"
+            VERSION_STR="unraid-test-${SHORT_SHA}"
+          else
+            SAFE_BRANCH=$(echo "${{ github.ref_name }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+            PRIMARY_TAG="test-${SAFE_BRANCH}"
+            EXTRA_TAG=""
+            VERSION_STR="test-${SAFE_BRANCH}-${SHORT_SHA}"
+          fi
+
+          TAG_LIST=("${IMAGE_NAME}:${PRIMARY_TAG}" "${IMAGE_NAME}:sha-${SHORT_SHA}")
+          if [[ -n "${EXTRA_TAG}" ]]; then
+            TAG_LIST+=("${IMAGE_NAME}:${EXTRA_TAG}")
+          fi
+          if [[ -n "${{ inputs.custom_tag }}" ]]; then
+            SAFE_CUSTOM=$(echo "${{ inputs.custom_tag }}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+            TAG_LIST+=("${IMAGE_NAME}:${SAFE_CUSTOM}")
+          fi
+
+          HAS_DOCKERHUB="false"
+          if [[ "${{ inputs.push_dockerhub }}" == "true" && -n "${DH_USER}" && -n "${DH_TOKEN}" ]]; then
+            HAS_DOCKERHUB="true"
+          fi
+
+          {
+            echo "image_name=${IMAGE_NAME}"
+            echo "primary_tag=${PRIMARY_TAG}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "build_date=${BUILD_DATE}"
+            echo "version=${VERSION_STR}"
+            echo "has_dockerhub=${HAS_DOCKERHUB}"
+            echo "tags<<EOF"
+            printf '%s\n' "${TAG_LIST[@]}"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build linux/amd64 image locally for smoke verification
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: cwa-unraid-smoke:local
+          cache-from: type=gha,scope=unraid-amd64
+          cache-to: type=gha,mode=max,scope=unraid-amd64
+          build-args: |
+            BUILD_DATE=${{ steps.prep.outputs.build_date }}
+            VERSION=${{ steps.prep.outputs.version }}
+
+      - name: Smoke-test built container image
+        run: |
+          set -euo pipefail
+          echo "=== Checking Python runtime and critical dependencies ==="
+          docker run --rm --entrypoint /bin/bash cwa-unraid-smoke:local -euo pipefail -c '
+            /lsiopy/bin/python3 --version
+            /lsiopy/bin/python3 -c "
+import sys
+assert sys.version_info >= (3, 14), f\"Expected Python 3.14+, got {sys.version}\"
+import flask, sqlalchemy, gevent, greenlet, lxml, cryptography, curl_cffi, magic, ldap, py7zr, polib, flask_limiter
+sys.path.insert(0, \"/app/calibre-web-automated/scripts\")
+import cwa_db
+print(\"All core Python 3.14 imports verified!\")
+"
+            test -x /usr/bin/kepubify
+            test -x /usr/bin/lsof
+            test -x /usr/bin/unrar
+            test -x /app/calibre/calibredb
+            test -f /app/calibre-web-automated/cps/static/koplugin.zip
+            test -f /app/CWA_RELEASE
+            echo "CWA_RELEASE=$(cat /app/CWA_RELEASE)"
+            echo "CALIBRE_RELEASE=$(cat /CALIBRE_RELEASE)"
+            echo "KEPUBIFY_RELEASE=$(cat /app/KEPUBIFY_RELEASE)"
+          '
+
+      - name: Publish verified image to GHCR
+        id: push-ghcr
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          provenance: false
+          push: true
+          tags: ${{ steps.prep.outputs.tags }}
+          cache-from: type=gha,scope=unraid-amd64
+          build-args: |
+            BUILD_DATE=${{ steps.prep.outputs.build_date }}
+            VERSION=${{ steps.prep.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Log in to Docker Hub (optional)
+        if: steps.prep.outputs.has_dockerhub == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN || secrets.DOCKERHUB_PA_TOKEN }}
+
+      - name: Publish verified image to Docker Hub (optional)
+        if: steps.prep.outputs.has_dockerhub == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          provenance: false
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/calibre-web-automated:${{ steps.prep.outputs.primary_tag }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/calibre-web-automated:sha-${{ steps.prep.outputs.short_sha }}
+          cache-from: type=gha,scope=unraid-amd64
+          build-args: |
+            BUILD_DATE=${{ steps.prep.outputs.build_date }}
+            VERSION=${{ steps.prep.outputs.version }}
+
+      - name: Write Unraid deployment summary
+        run: |
+          {
+            echo "## Unraid Test Docker Image Published"
+            echo ""
+            echo "**Repository (paste into Unraid Docker Template -> Repository):**"
+            echo '```'
+            echo "${{ steps.prep.outputs.image_name }}:${{ steps.prep.outputs.primary_tag }}"
+            echo '```'
+            echo ""
+            echo "**Immutable rollback tag:** \`${{ steps.prep.outputs.image_name }}:sha-${{ steps.prep.outputs.short_sha }}\`"
+            echo "**Digest:** \`${{ steps.push-ghcr.outputs.digest }}\`"
+            echo "**Platform:** \`linux/amd64\`"
+            echo "**Version:** \`${{ steps.prep.outputs.version }}\`"
+            echo ""
+            echo "### Recommended Unraid Settings"
+            echo "- **PUID / PGID:** \`99\` / \`100\` (Unraid \`nobody:users\`)"
+            echo "- **WebUI Port:** \`8083\` (\`http://[IP]:[PORT:8083]/\`)"
+            echo "- **Volumes:** \`/config\`, \`/cwa-book-ingest\`, \`/calibre-library\`"
+            echo "- **Note:** Ensure the GHCR package visibility is set to **Public** (or authenticate Unraid Docker with a GHCR PAT) to pull directly from Unraid."
+          } >> "$GITHUB_STEP_SUMMARY"

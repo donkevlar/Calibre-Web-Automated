@@ -29,6 +29,7 @@ from . import ub, db, magic_shelf
 
 try:
     from flask_limiter import Limiter
+    from flask_limiter.util import get_remote_address
     limiter_present = True
 except ImportError:
     limiter_present = False
@@ -110,7 +111,7 @@ web_server = WebServer()
 updater_thread = Updater()
 
 if limiter_present:
-    limiter = Limiter(key_func=True, headers_enabled=True, auto_check=False, swallow_errors=False)
+    limiter = Limiter(key_func=get_remote_address, headers_enabled=True, auto_check=False, swallow_errors=False)
 else:
     limiter = None
 
@@ -241,14 +242,34 @@ def create_app():
         app.config.update(RATELIMIT_STORAGE_URI=None)
         limiter.init_app(app)
 
+    # Cache magic shelf table existence per app.db path so we don't run
+    # SQLAlchemy schema reflection on every single HTTP request.
+    _magic_shelf_tables_verified_path = None
+    _SKIP_MAGIC_SHELF_PREFIXES = (
+        '/static/', '/cover/', '/series_cover/', '/favicon.ico', '/robots.txt',
+        '/opds', '/kobo/', '/kosync/', '/health', '/cwa-internal/', '/ajax/',
+    )
+    _SYSTEM_SHELF_NAME_TO_KEY = {
+        template['name']: key
+        for key, template in magic_shelf.SYSTEM_SHELF_TEMPLATES.items()
+    }
+
     # Register scheduled tasks
     # Ensure a valid calibre_db session exists before handling each request
     @app.before_request
     def _cwa_ensure_db_session():
+        nonlocal _magic_shelf_tables_verified_path
         from flask import g, request
         from .cw_login import current_user
         from sqlalchemy import or_
         import time
+
+        req_path = request.path or ''
+
+        # Liveness probe and static assets should never touch any database.
+        if req_path == '/health/live' or req_path.startswith('/static/'):
+            g.magic_shelves_access = []
+            return
 
         if config.config_allow_reverse_proxy_header_login:
             """
@@ -267,20 +288,25 @@ def create_app():
                 # Explicitly set to None to indicate we checked but found nothing
                 g.flask_httpauth_user = None
 
-        if current_user.is_authenticated:
+        # Skip magic shelf queries on asset, API, sync, and health endpoints that never render the sidebar.
+        if req_path.startswith(_SKIP_MAGIC_SHELF_PREFIXES):
+            g.magic_shelves_access = []
+        elif current_user.is_authenticated:
             try:
-                # Verify required tables exist before querying
-                from sqlalchemy import inspect
-                inspector = inspect(ub.session.bind)
-                required_tables = ['magic_shelf', 'hidden_magic_shelf_templates']
-                existing_tables = inspector.get_table_names()
-                
-                missing_tables = [t for t in required_tables if t not in existing_tables]
-                if missing_tables:
-                    log.error(f"Magic shelf tables missing from database: {missing_tables}. Run migration to create them.")
-                    g.magic_shelves_access = []
-                    return
-                
+                # Verify required tables exist once per database path (avoids per-request schema reflection).
+                current_db_path = ub.app_DB_path
+                if _magic_shelf_tables_verified_path != current_db_path:
+                    from sqlalchemy import inspect
+                    inspector = inspect(ub.session.bind)
+                    required_tables = ('magic_shelf', 'hidden_magic_shelf_templates')
+                    existing_tables = set(inspector.get_table_names())
+                    missing_tables = [t for t in required_tables if t not in existing_tables]
+                    if missing_tables:
+                        log.error(f"Magic shelf tables missing from database: {missing_tables}. Run migration to create them.")
+                        g.magic_shelves_access = []
+                        return
+                    _magic_shelf_tables_verified_path = current_db_path
+
                 # Get hidden items for this user (both system templates and custom shelves)
                 hidden_items = ub.session.query(
                     ub.HiddenMagicShelfTemplate.template_key,
@@ -288,10 +314,10 @@ def create_app():
                 ).filter(
                     ub.HiddenMagicShelfTemplate.user_id == current_user.id
                 ).all()
-                
+
                 hidden_template_keys = {item.template_key for item in hidden_items if item.template_key}
                 hidden_shelf_ids = {item.shelf_id for item in hidden_items if item.shelf_id}
-                
+
                 # Get user's own shelves + public shelves (will filter hidden ones below)
                 g.magic_shelves_access = ub.session.query(ub.MagicShelf).filter(
                     or_(
@@ -299,58 +325,52 @@ def create_app():
                         ub.MagicShelf.user_id == current_user.id
                     )
                 ).all()
-                
+
                 log.debug(f"Found {len(g.magic_shelves_access)} total magic shelves for user {current_user.id} before filtering")
-                
+
                 # Filter out hidden items
-                from . import magic_shelf
                 filtered_shelves = []
                 for shelf in g.magic_shelves_access:
                     # Skip hidden system templates
                     if shelf.is_system and shelf.user_id == current_user.id:
-                        # Find template key for this system shelf
-                        template_key = None
-                        for key, template in magic_shelf.SYSTEM_SHELF_TEMPLATES.items():
-                            if template['name'] == shelf.name:
-                                template_key = key
-                                break
-                        
+                        template_key = _SYSTEM_SHELF_NAME_TO_KEY.get(shelf.name)
+
                         # If template_key not found, this is an orphaned/deprecated system shelf
                         if template_key is None:
                             log.warning(f"System shelf '{shelf.name}' (ID: {shelf.id}) doesn't match any current template - may need migration")
                             # Show it anyway - migration should clean it up on next restart
                             filtered_shelves.append(shelf)
                             continue
-                        
+
                         # Skip if hidden
                         if template_key in hidden_template_keys:
                             log.debug(f"Hiding system shelf template '{template_key}' for user {current_user.id}")
                             continue
-                    
+
                     # Skip hidden custom public shelves (not owned by user)
                     if shelf.is_public == 1 and shelf.user_id != current_user.id:
                         if shelf.id in hidden_shelf_ids:
                             log.debug(f"Hiding public shelf '{shelf.name}' (ID: {shelf.id}) for user {current_user.id}")
                             continue
-                    
+
                     filtered_shelves.append(shelf)
-                
+
                 g.magic_shelves_access = filtered_shelves
                 log.debug(f"Filtered to {len(filtered_shelves)} visible magic shelves for user {current_user.id}")
 
                 # Magic Shelf Count Caching
                 if 'magic_shelf_counts' not in session:
                     session['magic_shelf_counts'] = {}
-                
+
                 counts = session['magic_shelf_counts']
                 cache_updated = False
                 now = time.time()
                 CACHE_DURATION = 300  # 5 minutes
-                
+
                 for shelf in g.magic_shelves_access:
                     shelf_id_str = str(shelf.id)
                     cached_data = counts.get(shelf_id_str)
-                    
+
                     if cached_data and (now - cached_data.get('timestamp', 0) < CACHE_DURATION):
                         shelf.book_count = cached_data['count']
                     else:
@@ -358,7 +378,7 @@ def create_app():
                         counts[shelf_id_str] = {'count': count, 'timestamp': now}
                         shelf.book_count = count
                         cache_updated = True
-                
+
                 if cache_updated:
                     session.modified = True
 
